@@ -85,10 +85,11 @@ const TOPICS: Topic[] = [
     title: 'Go online with Tailscale',
     summary: 'Optional network, off by default',
     detail:
-      'Open Settings and turn on Network (Tailscale). The page reloads into a VM with a Tailscale network, then the Network panel gives you a sign-in link. Sign in and approve the new machine; the VM joins your tailnet. For curl and apt to reach the internet, your tailnet needs an exit node. The shell runs as root, so apt works without sudo.',
+      'With networking off, curl, git and apt end at once with a connection refused or DNS error. Open Settings and turn on Network (Tailscale). The page reloads, starts the Tailscale login, and the Network panel gives you a sign-in link. Sign in and approve the new machine; the VM joins your tailnet and the router sends its traffic to Tailscale. For curl and apt to reach the internet, your tailnet needs an exit node. The shell runs as root, so apt works without sudo.',
     commands: [
       { command: 'curl -I https://example.com' },
       { command: 'apt update' },
+      { command: 'curl -sS http://1.1.1.1/ -o /dev/null; echo $?' },
     ],
   },
   {
@@ -107,7 +108,7 @@ const TOPICS: Topic[] = [
 ];
 
 const LIMITS = [
-  'Network is off by default. Turn on Tailscale in Settings to use curl, git and apt. Joining your tailnet alone reaches tailnet machines; internet access needs an exit node in your tailnet.',
+  'Network is off by default. While it is off, curl, git and apt fail at once with connection refused or DNS errors; they do not hang. Turn on Tailscale in Settings to use them. Joining your tailnet alone reaches tailnet machines; internet access needs an exit node in your tailnet.',
   'The Tailscale sign-in runs in your browser and is needed again after each page reload. Each reload adds a new machine named "js" in your tailnet; remove old ones in the Tailscale admin console.',
   'This is Debian 12, the distribution Kali is based on. It is not Kali and has no Kali tools.',
   'Only 32-bit x86 (i386) binaries run. The emulated kernel is 4.15.0-54-cheerpx.',

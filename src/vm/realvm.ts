@@ -7,10 +7,14 @@
  * Leaning Technologies' CloudDevice and all changes are kept in IndexedDB, so
  * files survive reloads.
  *
- * Networking is optional and off by default. When the user turns it on, the
- * VM is created with a CheerpX network interface and connects through the
- * user's Tailscale network. Internet access (curl, apt) needs an exit node in
- * that tailnet. Without the setting, no network interface is attached.
+ * Networking is optional and off by default. The VM always gets a routing
+ * network: 127.0.0.0/8 goes to a loopback StreamNetwork, and everything else
+ * goes to an offline stub that refuses TCP at once and answers DNS queries
+ * with REFUSED, so curl and apt fail in about a second instead of
+ * hanging while the network is off. When the user turns networking on, a
+ * Tailscale network is attached to the same router and the VM connects
+ * through the user's tailnet. Internet access (curl, apt) needs an exit node
+ * in that tailnet.
  */
 
 import { SETTINGS_STORAGE_KEY } from './types';
@@ -87,6 +91,7 @@ export interface NetworkState {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let cx: any = null;
 let cache: any = null;
+let CheerpX: any = null;
 
 let bootPromise: Promise<void> | null = null;
 let state: VMState = { status: 'idle', detail: '' };
@@ -106,6 +111,13 @@ let networkConfigured = false;
 let networkLoginStarted = false;
 let networkAttempting = false;
 let networkConnected = false;
+
+// Always-on routing network: loopback for 127.0.0.0/8, an offline stub for
+// everything else until Tailscale takes over.
+let router: any = null;
+let loopback: any = null;
+let offlineStub: any = null;
+let tailscaleNetwork: any = null;
 
 const listeners = new Set<() => void>();
 const networkListeners = new Set<() => void>();
@@ -170,6 +182,134 @@ export function isNetworkEnabled(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Socket that fails to open. The CheerpX network backend treats a failed open
+ * as a refused connection, so the guest sees ECONNREFUSED instead of waiting.
+ */
+function refusedSocket() {
+  const opened = Promise.reject(new Error('Socket refused'));
+  opened.catch(() => {});
+  return {
+    opened,
+    closed: Promise.resolve(),
+    close() {
+      return Promise.resolve();
+    },
+    delete() {},
+  };
+}
+
+/** A DNS answer with the response bit set and rcode 5 (REFUSED). */
+function dnsRefusedReply(query: Uint8Array): Uint8Array {
+  if (query.length < 12) return new Uint8Array(0);
+  const reply = query.slice();
+  // QR = 1 (response), keep opcode and RD, rcode = 5 (refused)
+  reply[2] = (query[2] & 0x79) | 0x80;
+  reply[3] = (query[3] & 0xf0) | 0x05;
+  // No answers or authority records
+  reply[6] = 0;
+  reply[7] = 0;
+  reply[8] = 0;
+  reply[9] = 0;
+  reply[10] = 0;
+  reply[11] = 0;
+  return reply;
+}
+
+/**
+ * Network used while the VM is offline. TCP and servers fail at once. UDP
+ * answers a DNS query with REFUSED, so the resolver fails fast instead of
+ * waiting for a timeout. Other datagrams are dropped.
+ */
+function createOfflineNetwork() {
+  const ANY = '0.0.0.0';
+  return {
+    TCPSocket() {
+      return refusedSocket();
+    },
+    TCPServerSocket(localAddress: string) {
+      // Servers on every address are left to the loopback network.
+      if (String(localAddress) === ANY) return null;
+      return refusedSocket();
+    },
+    UDPSocket(options: { localAddress?: string; localPort?: number }) {
+      let controller: ReadableStreamDefaultController<unknown> | null = null;
+      let closedResolve: (() => void) | null = null;
+      let closed = false;
+      const opened = Promise.resolve({
+        localAddress: options?.localAddress ?? ANY,
+        localPort: options?.localPort ?? 0,
+        readable: new ReadableStream({
+          start(c: ReadableStreamDefaultController<unknown>) {
+            controller = c;
+          },
+        }),
+        writable: new WritableStream({
+          write(msg: unknown) {
+            if (closed || !controller) return;
+            const data = (msg as { data?: Uint8Array } | null)?.data;
+            const remotePort = (msg as { remotePort?: number } | null)?.remotePort;
+            const remoteAddress = String((msg as { remoteAddress?: string } | null)?.remoteAddress ?? '');
+            if (!(data instanceof Uint8Array) || data.length === 0) return;
+            // DNS is UDP port 53. Answer refused so resolvers fail fast.
+            if (remotePort === 53 || remotePort === 5353) {
+              try {
+                controller.enqueue({
+                  data: dnsRefusedReply(data),
+                  remoteAddress,
+                  remotePort: remotePort ?? 53,
+                });
+              } catch {
+                // Stream already closed.
+              }
+            }
+          },
+        }),
+      });
+      const closedPromise = new Promise<void>((resolve) => {
+        closedResolve = resolve;
+      });
+      return {
+        opened,
+        closed: closedPromise,
+        close() {
+          if (closed) return Promise.resolve();
+          closed = true;
+          try {
+            controller?.close();
+          } catch {
+            // Already closed.
+          }
+          closedResolve?.();
+          return Promise.resolve();
+        },
+        delete() {},
+      };
+    },
+    up() {
+      return Promise.resolve();
+    },
+  };
+}
+
+/**
+ * Build the always-on router: loopback for 127.0.0.0/8 and the offline stub
+ * for every other address until Tailscale reports Running.
+ */
+async function createRouter(CheerpX: any): Promise<void> {
+  loopback = await CheerpX.StreamNetwork({});
+  offlineStub = createOfflineNetwork();
+  router = await CheerpX.RoutingNetwork({
+    networks: [loopback, offlineStub],
+    route: (_protocol: string, address: string) =>
+      String(address).startsWith('127.')
+        ? loopback
+        : tailscaleNetwork && networkConnected
+          ? tailscaleNetwork
+          : offlineStub,
+  });
 }
 
 function errorText(err: unknown): string {
@@ -241,6 +381,18 @@ function onNetworkState(code: number) {
     case 6: // Running
       networkAttempting = false;
       networkConnected = true;
+      // Hand non-loopback traffic to Tailscale now that it is running. Before
+      // Running (sign-in, approval) the route still picks the offline stub, so
+      // DNS and connects fail at once instead of hanging.
+      if (router && tailscaleNetwork) {
+        try {
+          router.addNetwork(tailscaleNetwork);
+        } catch {
+          // Already attached.
+        }
+      }
+      // Running means the node is logged in and the tailnet is up. The
+      // netmap callback normally follows with the IP and exit node.
       if (networkState.phase !== 'online') {
         setNetworkState({ phase: 'online', detail: '' });
       }
@@ -268,12 +420,14 @@ function netmapReceived(map: unknown) {
 }
 
 /**
- * Start the interactive Tailscale login. The login link arrives through
- * loginUrlCb; the node joins the tailnet after the user approves it.
- * Used once per VM boot because CheerpX starts the network only once.
+ * Start the interactive Tailscale login. The CheerpX Tailscale network is
+ * created, added to the router, and started; the login link arrives through
+ * loginUrlCb and the node joins the tailnet after the user approves it. Once
+ * it reports Running, the router sends non-loopback traffic to it. Started
+ * once per VM boot, because a CheerpX network stack is only started once.
  */
 export async function startNetwork(): Promise<void> {
-  if (!cx || !networkConfigured) {
+  if (!cx || !networkConfigured || !router) {
     setNetworkState({
       phase: 'error',
       detail: 'The VM did not start with networking enabled. Turn networking off, then on again.',
@@ -283,6 +437,7 @@ export async function startNetwork(): Promise<void> {
   if (networkLoginStarted) return;
   networkLoginStarted = true;
   networkAttempting = true;
+  networkConnected = false;
   setNetworkState({
     phase: 'starting',
     loginUrl: null,
@@ -291,8 +446,27 @@ export async function startNetwork(): Promise<void> {
     detail: 'Starting Tailscale',
   });
   try {
-    await cx.networkLogin();
+    const options = {
+      loginUrlCb: onLoginUrl,
+      stateUpdateCb: onNetworkState,
+      netmapUpdateCb: onNetmapUpdate,
+    };
+    const stack = await CheerpX.TailscaleNetwork(options);
+    tailscaleNetwork = stack;
+    // up() starts the stack. It resolves only when the stack stops, so do not
+    // await it; rejections are reported as a connection problem.
+    Promise.resolve(stack.up()).catch((err: unknown) => {
+      if (tailscaleNetwork !== stack) return;
+      tailscaleNetwork = null;
+      networkAttempting = false;
+      networkConnected = false;
+      setNetworkState({
+        phase: 'error',
+        detail: `Tailscale stopped: ${errorText(err)}`,
+      });
+    });
   } catch (err) {
+    tailscaleNetwork = null;
     networkAttempting = false;
     setNetworkState({
       phase: 'error',
@@ -334,7 +508,7 @@ async function boot(myGeneration: number): Promise<void> {
   resetNetworkState(networkEnabled);
 
   setState({ status: 'booting', detail: 'Loading the CheerpX engine' });
-  const CheerpX: any = await import(/* @vite-ignore */ CX_URL);
+  CheerpX = await import(/* @vite-ignore */ CX_URL);
   if (myGeneration !== generation) return;
 
   setState({ status: 'booting', detail: 'Connecting to the Debian disk image' });
@@ -363,17 +537,12 @@ async function boot(myGeneration: number): Promise<void> {
     { type: 'proc', path: '/proc' },
     { type: 'sys', path: '/sys' },
   ];
-  const networkInterface = networkEnabled
-    ? {
-        loginUrlCb: onLoginUrl,
-        stateUpdateCb: onNetworkState,
-        netmapUpdateCb: onNetmapUpdate,
-      }
-    : undefined;
+  // The VM always gets a routing network. Without Tailscale it sends
+  // non-loopback traffic to the offline stub, which fails fast.
+  await createRouter(CheerpX);
+  if (myGeneration !== generation) return;
   networkConfigured = networkEnabled;
-  cx = await CheerpX.Linux.create(
-    networkInterface ? { mounts, networkInterface } : { mounts },
-  );
+  cx = await CheerpX.Linux.create({ mounts, networkInterface: router });
   if (myGeneration !== generation) return;
 
   shellStarted = false;
@@ -471,6 +640,10 @@ export async function resetVM(): Promise<void> {
   sendKey = null;
   shellStarted = false;
   networkConfigured = false;
+  router = null;
+  loopback = null;
+  offlineStub = null;
+  tailscaleNetwork = null;
   networkLoginStarted = false;
   networkAttempting = false;
   networkConnected = false;

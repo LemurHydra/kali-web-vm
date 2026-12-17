@@ -824,8 +824,9 @@ export function App() {
                 <strong>This is a real Linux machine, not Kali.</strong> Real bash,
                 coreutils, Python 3, gcc, git and vim run here on an emulated 32-bit x86
                 Linux kernel. It uses Debian, the distribution Kali is based on. The shell
-                runs as root inside this browser sandbox. Network is off by default; turn on
-                Tailscale in Settings to use curl and apt through your tailnet.
+                runs as root inside this browser sandbox. Network is off by default, so
+                curl and apt fail at once; turn on Tailscale in Settings to use them through
+                your tailnet.
               </p>
               <div className="about-actions">
                 <button

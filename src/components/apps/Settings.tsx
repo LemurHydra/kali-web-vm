@@ -92,8 +92,9 @@ export function SettingsApp({
           <div>
             <h3>Network (Tailscale)</h3>
             <p>
-              Off by default. Turn it on to connect this VM to your Tailscale network for curl,
-              git and apt. Internet access also needs an exit node in your tailnet.
+              Off by default. While it is off, network commands fail at once. Turn it on to
+              connect this VM to your Tailscale network for curl, git and apt. Internet access
+              also needs an exit node in your tailnet.
             </p>
           </div>
           <button

@@ -18,7 +18,7 @@ function bootLogs(networkEnabled: boolean): Array<{ at: number; ok?: boolean; te
       ok: true,
       text: networkEnabled
         ? 'Guest is ready. Tailscale network is enabled.'
-        : 'Guest is ready. Network is off.',
+        : 'Guest is ready. Network is off: outbound traffic is refused at once.',
     },
   ];
 }
@@ -78,8 +78,8 @@ export function BootScreen({
           <p className="boot-lead">
             Real Debian userland with real bash, coreutils, Python 3, gcc, git and vim.
             Everything runs inside this tab on an emulated x86 kernel. Your disk is saved in
-            your browser. Network is off by default; turn on Tailscale in Settings when you
-            need curl or apt.
+            your browser. Network is off by default: curl and apt fail at once. Turn on
+            Tailscale in Settings when you need them.
           </p>
           <dl className="boot-specs">
             <div>

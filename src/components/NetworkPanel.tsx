@@ -28,7 +28,7 @@ const PHASE_LABEL: Record<NetworkPhase, string> = {
 function statusText(phase: NetworkPhase, net: NetworkState): string {
   switch (phase) {
     case 'off':
-      return 'The VM is offline. No network interface is attached.';
+      return 'The VM is offline. curl, git and apt fail at once with connection refused or DNS errors.';
     case 'starting':
       return 'Starting the Tailscale stack in this tab. It can take a few seconds on the first try.';
     case 'authorize':
@@ -46,7 +46,7 @@ function statusText(phase: NetworkPhase, net: NetworkState): string {
 
 function hintText(phase: NetworkPhase, net: NetworkState): string | null {
   if (phase === 'off') {
-    return 'Turn the network on to use curl, git, apt and other tools that need the internet.';
+    return 'Turn the network on to use curl, git, apt and other tools that need the internet. While it is off, the VM stays offline and network commands end with an error instead of waiting.';
   }
   if (phase === 'authorize' || phase === 'approving') {
     return 'After you approve the machine, this panel changes to Online by itself.';
@@ -143,7 +143,7 @@ export function NetworkPanel({ net, enabled, onChangeEnabled, onCopy }: NetworkP
 
       <p className="net-restart-note">
         Turning the network on or off reloads this page and restarts the VM. Files stay in your
-        browser disk.
+        browser disk. The shell already runs as root, so you do not need sudo.
       </p>
     </div>
   );
