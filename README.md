@@ -4,7 +4,7 @@ A safe, simulated Kali Linux desktop that runs in the browser. It is a web app, 
 
 ## Live demo
 
-_Deployment link will be added after the first deploy._
+https://kali-web-vm.vercel.app
 
 ## What is inside
 
