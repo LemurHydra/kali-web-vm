@@ -35,7 +35,7 @@ export function SettingsApp({
       <section className="settings-section">
         <div className="settings-section-head">
           <h3>Wallpaper and accent</h3>
-          <p>Pick the light you want to work under.</p>
+          <p>Pick the ink and accent for your desktop.</p>
         </div>
         <div className="theme-grid" role="group" aria-label="Theme">
           {THEMES.map((theme) => {
@@ -153,8 +153,8 @@ export function SettingsApp({
       <footer className="settings-foot">
         <Info size={14} strokeWidth={2} />
         <span>
-          Linux Web VM 2.1 · Debian GNU/Linux 12 (bookworm) · i386 · CheerpX 1.5.4 · disk in
-          browser storage
+          Linux Web VM 2.1. Debian GNU/Linux 12 (bookworm), i386, CheerpX 1.5.4. Disk in
+          browser storage.
         </span>
       </footer>
     </div>

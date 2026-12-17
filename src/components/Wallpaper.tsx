@@ -142,16 +142,16 @@ export function Wallpaper({ theme }: { theme: ThemeId }) {
         </g>
 
         <text
-          x="22"
-          y="868"
+          x="28"
+          y="178"
           fontFamily="'Archivo Variable', Archivo, sans-serif"
           fontWeight="800"
-          fontSize="410"
-          letterSpacing="-20"
+          fontSize="176"
+          letterSpacing="-9"
           fill="none"
           stroke={p.paper}
-          strokeOpacity="0.1"
-          strokeWidth="1.6"
+          strokeOpacity="0.16"
+          strokeWidth="1.5"
           style={{ fontStretch: '112%' }}
         >
           12

@@ -705,7 +705,7 @@ export function App() {
           {phase === 'desktop' ? (
             <div className="desk-badge" aria-hidden="true">
               <VmMark size={13} />
-              <span>Debian 12 · i386 · {networkBadge(settings.networkEnabled, net)}</span>
+              <span>Debian 12 (i386), {networkBadge(settings.networkEnabled, net)}</span>
             </div>
           ) : null}
         </div>
@@ -762,7 +762,7 @@ export function App() {
                 <AppTile app="terminal" size="md" />
                 <div className="about-title">
                   <h2>Linux Web VM</h2>
-                  <p>Colophon · Debian GNU/Linux 12 (bookworm)</p>
+                  <p>Version 2.1, real Debian guest</p>
                 </div>
                 <button
                   type="button"
@@ -776,11 +776,11 @@ export function App() {
               <dl className="about-specs">
                 <div>
                   <dt>Guest OS</dt>
-                  <dd>Debian GNU/Linux 12 (bookworm) · i386 userland</dd>
+                  <dd>Debian GNU/Linux 12 (bookworm), i386 userland</dd>
                 </div>
                 <div>
                   <dt>Engine</dt>
-                  <dd>CheerpX 1.5.4 · x86 to WebAssembly in this tab</dd>
+                  <dd>CheerpX 1.5.4, x86 to WebAssembly in this tab</dd>
                 </div>
                 <div>
                   <dt>Kernel</dt>
@@ -795,9 +795,9 @@ export function App() {
                   <dd>
                     {settings.networkEnabled
                       ? net.phase === 'online'
-                        ? `Tailscale on${net.ip ? ` · ${net.ip}` : ''}`
-                        : 'Tailscale on · not connected yet'
-                      : 'Off · optional Tailscale in Settings'}
+                        ? `Tailscale on${net.ip ? `, ${net.ip}` : ''}`
+                        : 'Tailscale on, not connected yet'
+                      : 'Off. Turn on Tailscale in Settings.'}
                   </dd>
                 </div>
               </dl>

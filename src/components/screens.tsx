@@ -65,7 +65,7 @@ export function BootScreen({
           <span className="brand-sub">Web VM</span>
         </div>
         <span className="boot-chip">
-          {networkEnabled ? 'x86 in WebAssembly · Tailscale on' : 'x86 in WebAssembly · network off'}
+          {networkEnabled ? 'x86 in WebAssembly, Tailscale on' : 'x86 in WebAssembly, network off'}
         </span>
       </header>
 
@@ -144,7 +144,7 @@ export function BootScreen({
       </main>
 
       <footer className="boot-foot">
-        <span className="boot-foot-note">Debian GNU/Linux 12 (bookworm) · CheerpX 1.5.4</span>
+        <span className="boot-foot-note">Debian GNU/Linux 12 (bookworm) on CheerpX 1.5.4</span>
         <button type="button" className="boot-skip" onClick={onDone}>
           <span>Skip boot</span>
           <ArrowRight size={15} strokeWidth={2.2} />
@@ -254,7 +254,7 @@ export function PowerOffScreen({ onPowerOn }: { onPowerOn: () => void }) {
           <span>Power on</span>
         </button>
       </div>
-      <footer className="off-foot">Debian GNU/Linux 12 (bookworm) · CheerpX 1.5.4</footer>
+      <footer className="off-foot">Debian GNU/Linux 12 (bookworm) on CheerpX 1.5.4</footer>
     </div>
   );
 }

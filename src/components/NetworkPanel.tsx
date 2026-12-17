@@ -134,7 +134,7 @@ export function NetworkPanel({ net, enabled, onChangeEnabled, onCopy }: NetworkP
         ) : null}
         <button
           type="button"
-          className="btn btn--ghost"
+          className={`btn ${enabled ? 'btn--ghost' : 'btn--primary'}`}
           onClick={() => onChangeEnabled(!enabled)}
         >
           {enabled ? 'Turn off network' : 'Turn on network'}

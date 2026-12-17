@@ -121,7 +121,7 @@ export function LabGuide({ onCopy }: LabGuideProps) {
     <div className="guide">
       <header className="guide-head">
         <div className="guide-head-text">
-          <p className="guide-tag">Debian GNU/Linux 12 (bookworm) · i386 · CheerpX</p>
+          <p className="guide-tag">Debian GNU/Linux 12 (bookworm), i386, CheerpX</p>
           <h2>A real Linux machine, in one tab.</h2>
           <p className="guide-intro">
             This is not a simulation. The Terminal runs real Debian binaries on a real
@@ -169,8 +169,8 @@ export function LabGuide({ onCopy }: LabGuideProps) {
 
       <footer className="guide-foot">
         <span>
-          Real Debian binaries · emulated kernel · optional Tailscale network · disk saved in
-          browser
+          Real Debian binaries on an emulated kernel. Network is optional. Disk saved in this
+          browser.
         </span>
       </footer>
     </div>
