@@ -71,7 +71,7 @@ npm run preview
 
 ## Tech
 
-Vite, React 19, TypeScript, `@xterm/xterm`, `@xterm/addon-fit`, CheerpX 1.5.4, local fonts (Space Grotesk and IBM Plex Mono) and `lucide-react`.
+Vite, React 19, TypeScript, `@xterm/xterm`, `@xterm/addon-fit`, CheerpX 1.5.4, local fonts (Archivo Variable and IBM Plex Mono) and `lucide-react`.
 
 ## Notes
 
