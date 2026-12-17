@@ -142,12 +142,12 @@ export function Wallpaper({ theme }: { theme: ThemeId }) {
         </g>
 
         <text
-          x="28"
-          y="178"
+          x="104"
+          y="194"
           fontFamily="'Archivo Variable', Archivo, sans-serif"
           fontWeight="800"
-          fontSize="176"
-          letterSpacing="-9"
+          fontSize="158"
+          letterSpacing="-7"
           fill="none"
           stroke={p.paper}
           strokeOpacity="0.16"

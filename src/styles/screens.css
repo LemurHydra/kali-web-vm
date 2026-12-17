@@ -219,6 +219,7 @@
 }
 
 .boot-log-line {
+  flex: none;
   display: flex;
   gap: 9px;
   animation: boot-line-in 0.28s ease both;
