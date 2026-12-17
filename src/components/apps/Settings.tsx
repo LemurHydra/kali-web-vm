@@ -71,7 +71,7 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
           ))}
         </div>
         <div className={`settings-premium term-preview term-preview--${settings.terminalSize}`}>
-          <span className="term-preview-prompt">└─$</span> nmap -sV lab.target
+          <span className="term-preview-prompt">user@debian:~$</span> uname -a
         </div>
       </section>
 
@@ -79,13 +79,13 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
         <div className="settings-section-head">
           <h3>Restore snapshot</h3>
           <p>
-            Returns the virtual disk, lab progress, terminal settings and wallpaper to a
-            clean state. Files you created or edited are erased.
+            Erases the Debian disk stored in this browser and restarts the page with a clean
+            guest. Files you created in the VM are deleted.
           </p>
         </div>
         {confirming ? (
           <div className="settings-confirm">
-            <span>Erase files and lab progress, then restart the VM?</span>
+            <span>Erase the VM disk, then reload a clean Debian guest?</span>
             <div className="settings-confirm-actions">
               <button type="button" className="btn btn--ghost" onClick={() => setConfirming(false)}>
                 Cancel
@@ -110,8 +110,8 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
       <footer className="settings-foot">
         <Info size={14} strokeWidth={2} />
         <span>
-          Kali Web VM 1.0 · simulated guest · Kali GNU/Linux Rolling 2026.4 · 2 vCPU · 4 GB
-          RAM · 40 GB disk
+          Linux Web VM 2.0 · Debian GNU/Linux 12 (bookworm) · i386 · CheerpX 1.5.4 · disk in
+          browser storage
         </span>
       </footer>
     </div>

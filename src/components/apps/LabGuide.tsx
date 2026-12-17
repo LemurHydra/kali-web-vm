@@ -1,25 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Check,
-  ChevronDown,
-  Copy,
-  Crosshair,
-  Flag,
-  KeyRound,
-  ShieldCheck,
-} from 'lucide-react';
-import {
-  FLAG,
-  MISSIONS,
-  SERVICE_PASSWORD,
-  TARGET_HOST,
-  TARGET_IP,
-} from '../../vm/lab';
-import type { MissionId } from '../../vm/types';
+import { Copy } from 'lucide-react';
 
 interface LabGuideProps {
-  completed: MissionId[];
-  cracked: boolean;
   onCopy: (text: string) => void;
 }
 
@@ -49,171 +30,132 @@ function CommandChip({
   );
 }
 
-export function LabGuide({ completed, cracked, onCopy }: LabGuideProps) {
-  const firstOpen = MISSIONS.find((m) => !completed.includes(m.id))?.id ?? null;
-  const [openId, setOpenId] = useState<MissionId | null>(firstOpen);
-  const prevCompletedRef = useRef<MissionId[]>(completed);
-  const doneCount = MISSIONS.filter((m) => completed.includes(m.id)).length;
-  const allDone = doneCount === MISSIONS.length;
-  const pct = Math.round((doneCount / MISSIONS.length) * 100);
+interface Topic {
+  id: string;
+  title: string;
+  summary: string;
+  detail: string;
+  commands: Array<{ text?: string; command?: string }>;
+}
 
-  useEffect(() => {
-    const prev = prevCompletedRef.current;
-    prevCompletedRef.current = completed;
-    if (completed.length <= prev.length) return;
-    const newlyDone = completed.filter((id) => !prev.includes(id));
-    if (openId && newlyDone.includes(openId)) {
-      const next = MISSIONS.find((m) => !completed.includes(m.id));
-      if (next) {
-        const timer = window.setTimeout(() => setOpenId(next.id), 650);
-        return () => window.clearTimeout(timer);
-      }
-      setOpenId(null);
-    }
-  }, [completed, openId]);
+const TOPICS: Topic[] = [
+  {
+    id: 'machine',
+    title: 'Check the real machine',
+    summary: 'Kernel, distribution, user and tool versions',
+    detail:
+      'The Terminal runs a real Debian GNU/Linux 12 userland on an emulated 32-bit x86 kernel. Run these commands to prove it.',
+    commands: [
+      { command: 'uname -a' },
+      { command: 'cat /etc/os-release' },
+      { command: 'whoami && id' },
+      { command: 'python3 --version && gcc --version | head -n 1' },
+    ],
+  },
+  {
+    id: 'files',
+    title: 'Create and edit files',
+    summary: 'Your home is /home/user and it survives reloads',
+    detail:
+      'The root disk is an ext2 image. Your changes are stored in a local overlay in this browser, so files stay after you reload the page. Use vim to edit; press i to type, Esc then :wq to save, or :q! to quit.',
+    commands: [
+      { command: 'pwd && ls -la ~' },
+      { command: 'cat ~/README.txt' },
+      { command: 'echo "hello from my VM" > ~/hello.txt && cat ~/hello.txt' },
+      { command: 'vim ~/hello.txt' },
+    ],
+  },
+  {
+    id: 'code',
+    title: 'Compile and run code',
+    summary: 'gcc and Python 3 are real binaries',
+    detail:
+      'The image ships gcc, make, Python 3 with numpy and pandas, git, vim, nano, curl and ssh. Write a C file, compile it with gcc and run the output.',
+    commands: [
+      {
+        command:
+          "printf '#include <stdio.h>\\nint main(){puts(\"hello from C\");return 0;}\\n' > hello.c && gcc hello.c -o hello && ./hello",
+      },
+      { command: 'python3 -c "import sys; print(sys.version)"' },
+      { command: 'python3 -c "print(2 ** 100)"' },
+    ],
+  },
+  {
+    id: 'shell',
+    title: 'Pipes, jobs and history',
+    summary: 'A full bash login shell, not a mock',
+    detail:
+      'Bash runs as user (uid 1000). Pipes, redirection, tab completion, history, Ctrl+C and Ctrl+D all work as on a normal Debian machine. Run exit to close the shell; the VM opens a new login shell.',
+    commands: [
+      { command: 'ls /usr/bin | wc -l' },
+      { command: 'history | tail -n 5' },
+      { command: 'df -h / && free -m' },
+      { command: 'exit' },
+    ],
+  },
+];
 
+const LIMITS = [
+  'No network card is attached. curl, ssh, ping, apt update and git clone to the internet do not work.',
+  'This is Debian 12, the distribution Kali is based on. It is not Kali and has no Kali tools.',
+  'Only 32-bit x86 (i386) binaries run. The emulated kernel is 4.15.0-54-cheerpx.',
+  'There is no systemd, no graphical desktop and no kernel modules. It is a userland VM inside one tab.',
+  'The VM engine (CheerpX) loads from leaningtech.com and the root disk streams from webvm.io, so the first boot needs internet access. No code leaves your tab.',
+];
+
+export function LabGuide({ onCopy }: LabGuideProps) {
   return (
     <div className="guide">
       <header className="guide-head">
         <div className="guide-head-text">
-          <p className="guide-tag">
-            LAB-07 · {TARGET_HOST} ({TARGET_IP})
-          </p>
-          <h2>Four moves. One flag.</h2>
+          <p className="guide-tag">Debian GNU/Linux 12 (bookworm) · i386 · CheerpX</p>
+          <h2>A real Linux machine, in one tab.</h2>
           <p className="guide-intro">
-            Work through the objectives in any order. Each hint copies straight to your
-            clipboard, ready to paste into Terminal.
+            This is not a simulation. The Terminal runs real Debian binaries on a real
+            emulated Linux kernel. Copy a command, paste it into the Terminal and press
+            Enter.
           </p>
-        </div>
-        <div className="guide-progress" aria-label={`${doneCount} of ${MISSIONS.length} objectives captured`}>
-          <div
-            className="progress-ring"
-            style={{
-              background: `conic-gradient(var(--success) ${pct * 3.6}deg, rgba(255,255,255,0.09) 0deg)`,
-            }}
-          >
-            <span>
-              {doneCount}
-              <small>/{MISSIONS.length}</small>
-            </span>
-          </div>
-          <span className="progress-label">captured</span>
         </div>
       </header>
 
-      {allDone ? (
-        <div className="guide-win">
-          <div className="guide-win-icon">
-            <Flag size={20} strokeWidth={2} />
-          </div>
-          <div className="guide-win-text">
-            <h3>Lab complete. The vault is open.</h3>
-            <p>
-              You mapped the target, found the hidden door, cracked the hash and read the
-              flag. Replay any mission below, or poke around the shell with{' '}
-              <code>help</code>.
-            </p>
-            <CommandChip command={FLAG} label="flag" onCopy={onCopy} />
-          </div>
-        </div>
-      ) : null}
-
-      <ol className="mission-list">
-        {MISSIONS.map((mission) => {
-          const done = completed.includes(mission.id);
-          const active = !done && mission.id === firstOpen;
-          const open = openId === mission.id;
-          return (
-            <li
-              key={mission.id}
-              className={[
-                'mission',
-                done ? 'is-done' : '',
-                active ? 'is-active' : '',
-                open ? 'is-open' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <button
-                type="button"
-                className="mission-head"
-                onClick={() => setOpenId(open ? null : mission.id)}
-                aria-expanded={open}
-              >
-                <span className="mission-status" aria-hidden="true">
-                  {done ? (
-                    <Check size={15} strokeWidth={2.6} />
-                  ) : active ? (
-                    <Crosshair size={16} strokeWidth={2.2} />
-                  ) : (
-                    <span>{mission.code}</span>
-                  )}
-                </span>
-                <span className="mission-heading">
-                  <span className="mission-meta">
-                    {done ? 'Captured' : active ? 'Up next' : 'Later'}
-                  </span>
-                  <span className="mission-title">{mission.title}</span>
-                  <span className="mission-summary">{mission.summary}</span>
-                </span>
-                <ChevronDown
-                  className={`mission-chevron ${open ? 'is-open' : ''}`}
-                  size={18}
-                  strokeWidth={2}
-                />
-              </button>
-
-              {open ? (
-                <div className="mission-body">
-                  <p className="mission-detail">{mission.detail}</p>
-                  <p className="mission-help">
-                    Copy a command, paste it into Terminal and press Enter.
-                  </p>
-                  <div className="hint-list">
-                    {mission.hints.map((hint, index) => (
-                      <div className="hint" key={index}>
-                        {hint.text ? <p className="hint-text">{hint.text}</p> : null}
-                        {hint.command ? (
-                          <CommandChip command={hint.command} onCopy={onCopy} />
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-
-                  {mission.id === 'vault' ? (
-                    cracked ? (
-                      <CommandChip
-                        command={SERVICE_PASSWORD}
-                        label="Password from john"
-                        onCopy={onCopy}
-                      />
-                    ) : (
-                      <div className="secret-locked">
-                        <KeyRound size={15} strokeWidth={2} />
-                        <span>
-                          Finish “Crack the hash” and john will reveal the password here.
-                        </span>
-                      </div>
-                    )
-                  ) : null}
-
-                  {done ? (
-                    <div className="mission-captured">
-                      <Check size={14} strokeWidth={2.6} />
-                      <span>Objective captured. Replay it any time.</span>
-                    </div>
-                  ) : null}
+      <div className="guide-topics">
+        {TOPICS.map((topic, index) => (
+          <section className="guide-topic" key={topic.id}>
+            <div className="guide-topic-head">
+              <span className="guide-topic-num">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{topic.title}</h3>
+                <p className="guide-topic-summary">{topic.summary}</p>
+              </div>
+            </div>
+            <p className="guide-topic-detail">{topic.detail}</p>
+            <div className="hint-list">
+              {topic.commands.map((item, i) => (
+                <div className="hint" key={i}>
+                  {item.text ? <p className="hint-text">{item.text}</p> : null}
+                  {item.command ? <CommandChip command={item.command} onCopy={onCopy} /> : null}
                 </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <section className="guide-limits">
+        <h3>Good to know</h3>
+        <ul>
+          {LIMITS.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="guide-limits-note">
+          Settings → Restore snapshot erases the VM disk stored in this browser and reloads a
+          clean Debian guest.
+        </p>
+      </section>
 
       <footer className="guide-foot">
-        <ShieldCheck size={15} strokeWidth={2} />
-        <span>Safe simulation. No real hosts are contacted.</span>
+        <span>Real Debian user binaries · emulated kernel · no network · disk saved in browser</span>
       </footer>
     </div>
   );

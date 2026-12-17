@@ -18,7 +18,6 @@ export interface WindowState extends WinBounds {
   z: number;
   minimized: boolean;
   maximized: boolean;
-  payload?: { path?: string };
 }
 
 interface WindowProps {

@@ -3,7 +3,6 @@ import {
   BatteryFull,
   Check,
   ChevronDown,
-  FileText,
   Info,
   Lock,
   Power,
@@ -14,114 +13,60 @@ import {
   X,
 } from 'lucide-react';
 import { LabGuide } from './components/apps/LabGuide';
-import { FileManager } from './components/apps/FileManager';
-import { NetworkMonitor } from './components/apps/NetworkMonitor';
 import { SettingsApp } from './components/apps/Settings';
 import { Terminal } from './components/apps/Terminal';
-import { TextEditor } from './components/apps/TextEditor';
 import { LauncherMenu } from './components/LauncherMenu';
 import { BootScreen, LockScreen, PowerOffScreen } from './components/screens';
-import {
-  APPS,
-  AppTile,
-  KaliMark,
-  THEMES,
-} from './components/ui';
+import { APPS, AppTile, THEMES, VmMark } from './components/ui';
 import type { AppId } from './components/ui';
 import { Wallpaper } from './components/Wallpaper';
 import { Window } from './components/Window';
 import type { WinBounds, WindowState } from './components/Window';
-import {
-  buildInitialFs,
-  pathBase,
-  saveFile,
-} from './vm/filesystem';
-import { MISSION_IDS, missionById } from './vm/lab';
-import { initialPackets } from './vm/network';
-import type {
-  FsNode,
-  MissionId,
-  Packet,
-  PacketSeed,
-  Settings,
-  ThemeId,
-} from './vm/types';
+import { resetVM } from './vm/realvm';
+import type { Settings, ThemeId } from './vm/types';
 
 type Phase = 'boot' | 'desktop' | 'locked' | 'off';
 
-interface Persisted {
-  fs: FsNode;
-  cracked: boolean;
-  missions: MissionId[];
-  settings: Settings;
-}
-
-const STORAGE_KEY = 'kali-web-vm-v1';
+const STORAGE_KEY = 'linux-web-vm-settings-v1';
 const TOPBAR_HEIGHT = 38;
 const COMPACT_QUERY = '(max-width: 820px)';
-const DEFAULT_EDITOR_PATH = '/home/kali/notes.md';
 const DEFAULT_SETTINGS: Settings = { theme: 'cobalt', terminalSize: 'md' };
 
 const APP_SIZES: Record<AppId, { w: number; h: number }> = {
-  terminal: { w: 860, h: 590 },
-  files: { w: 800, h: 530 },
-  guide: { w: 750, h: 650 },
-  monitor: { w: 930, h: 560 },
-  editor: { w: 760, h: 580 },
+  terminal: { w: 900, h: 610 },
+  guide: { w: 760, h: 650 },
   settings: { w: 670, h: 570 },
 };
 
-function defaultPersisted(): Persisted {
-  return {
-    fs: buildInitialFs(),
-    cracked: false,
-    missions: [],
-    settings: { ...DEFAULT_SETTINGS },
-  };
+function defaultSettings(): Settings {
+  return { ...DEFAULT_SETTINGS };
 }
 
-function loadPersisted(): Persisted {
-  if (typeof window === 'undefined') return defaultPersisted();
+function loadSettings(): Settings {
+  if (typeof window === 'undefined') return defaultSettings();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultPersisted();
-    const parsed = JSON.parse(raw) as Partial<Persisted>;
-    const fs =
-      parsed.fs && typeof parsed.fs === 'object' && (parsed.fs as FsNode).type === 'dir'
-        ? (parsed.fs as FsNode)
-        : buildInitialFs();
-    const cracked = Boolean(parsed.cracked);
-    const missions = Array.isArray(parsed.missions)
-      ? parsed.missions.filter((id): id is MissionId =>
-          MISSION_IDS.includes(id as MissionId),
-        )
-      : [];
-    const rawTheme = parsed.settings?.theme;
-    const rawSize = parsed.settings?.terminalSize;
-    const settings: Settings = {
+    if (!raw) return defaultSettings();
+    const parsed = JSON.parse(raw) as Partial<Settings>;
+    const rawTheme = parsed.theme;
+    const rawSize = parsed.terminalSize;
+    return {
       theme: THEMES.some((theme) => theme.id === rawTheme)
         ? (rawTheme as ThemeId)
         : DEFAULT_SETTINGS.theme,
       terminalSize: rawSize === 'sm' || rawSize === 'lg' ? rawSize : 'md',
     };
-    return { fs, cracked, missions, settings };
   } catch {
-    return defaultPersisted();
+    return defaultSettings();
   }
 }
 
-function titleFor(app: AppId, payload?: { path?: string }): string {
+function titleFor(app: AppId): string {
   switch (app) {
     case 'terminal':
-      return 'kali@kali: ~';
-    case 'files':
-      return 'Files — ~';
+      return 'user@debian: ~';
     case 'guide':
-      return 'Lab Guide — LAB-07';
-    case 'monitor':
-      return 'Network Monitor — eth0';
-    case 'editor':
-      return `${pathBase(payload?.path ?? DEFAULT_EDITOR_PATH)} — Text Editor`;
+      return 'VM Guide — Debian 12';
     case 'settings':
       return 'Settings';
   }
@@ -160,18 +105,13 @@ function makeBounds(app: AppId, openCount: number): WinBounds {
 }
 
 export function App() {
-  const initialRef = useRef<Persisted | null>(null);
-  if (initialRef.current === null) initialRef.current = loadPersisted();
-  const initial = initialRef.current;
+  const initialRef = useRef<Settings | null>(null);
+  if (initialRef.current === null) initialRef.current = loadSettings();
 
-  const [fs, setFs] = useState<FsNode>(initial.fs);
-  const [cracked, setCracked] = useState(initial.cracked);
-  const [missions, setMissions] = useState<MissionId[]>(initial.missions);
-  const [settings, setSettings] = useState<Settings>(initial.settings);
+  const [settings, setSettings] = useState<Settings>(initialRef.current);
   const [phase, setPhase] = useState<Phase>('boot');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [packets, setPackets] = useState<Packet[]>(() => initialPackets());
   const [appMenuOpen, setAppMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -187,7 +127,6 @@ export function App() {
 
   const desktopRef = useRef<HTMLDivElement | null>(null);
   const zRef = useRef(10);
-  const missionsRef = useRef<MissionId[]>(initial.missions);
   const activeIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
@@ -203,17 +142,13 @@ export function App() {
   windowsRef.current = windows;
   activeIdRef.current = activeId ?? activeWin?.id ?? null;
 
-  // Persist the virtual disk and lab progress in this browser.
   useEffect(() => {
     try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ fs, cracked, missions, settings } satisfies Persisted),
-      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch {
-      // Private mode or a full disk: the VM still works for this session.
+      // Private mode or a full disk: the desktop still works for this session.
     }
-  }, [fs, cracked, missions, settings]);
+  }, [settings]);
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(new Date()), 15000);
@@ -240,17 +175,12 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [appMenuOpen, userMenuOpen, aboutOpen]);
 
-  const showToast = useCallback((text: string, kind: 'success' | 'info' = 'success') => {
+  const showToast = useCallback((text: string, kind: 'success' | 'info' = 'info') => {
     toastIdRef.current += 1;
     setToast({ id: toastIdRef.current, text, kind });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 3800);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
   }, []);
-
-  const handleToast = useCallback(
-    (text: string, kind: 'success' | 'info' = 'info') => showToast(text, kind),
-    [showToast],
-  );
 
   const copyText = useCallback(
     async (text: string) => {
@@ -275,63 +205,15 @@ export function App() {
           ok = false;
         }
       }
-      if (ok) showToast('Copied to clipboard', 'info');
+      if (ok) showToast('Copied to clipboard', 'success');
       else showToast('Could not copy. Select the text and copy it manually.', 'info');
     },
     [showToast],
   );
 
-  const completeMissions = useCallback(
-    (ids: MissionId[]) => {
-      const fresh = ids.filter((id) => !missionsRef.current.includes(id));
-      if (!fresh.length) return;
-      missionsRef.current = [...missionsRef.current, ...fresh];
-      setMissions(missionsRef.current);
-      fresh.forEach((id) => showToast(`Objective complete — ${missionById(id).title}`));
-    },
-    [showToast],
-  );
-
-  const handleFsChange = useCallback((next: FsNode) => setFs(next), []);
-  const handleCracked = useCallback(() => setCracked(true), []);
-  const handleSaveFile = useCallback((path: string, content: string) => {
-    setFs((prev) => saveFile(prev, path, content));
-  }, []);
   const handleSettingsChange = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
-
-  const addPackets = useCallback((seeds: PacketSeed[]) => {
-    if (!seeds.length) return;
-    setPackets((prev) => {
-      const last = prev[prev.length - 1];
-      const startNo = last?.no ?? 0;
-      const startTime = last ? last.time + 0.018 : 0.2;
-      const added = seeds.map((seed, index) => ({
-        ...seed,
-        no: startNo + index + 1,
-        time: Number((startTime + index * 0.016).toFixed(3)),
-      }));
-      return [...prev, ...added].slice(-260);
-    });
-  }, []);
-
-  const clearPackets = useCallback(() => setPackets([]), []);
-
-  const updateTitle = useCallback((app: AppId, title: string) => {
-    setWindows((prev) => {
-      let changed = false;
-      const next = prev.map((w) => {
-        if (w.app !== app || w.title === title) return w;
-        changed = true;
-        return { ...w, title };
-      });
-      return changed ? next : prev;
-    });
-  }, []);
-  const onTerminalTitle = useCallback((title: string) => updateTitle('terminal', title), [updateTitle]);
-  const onFilesTitle = useCallback((title: string) => updateTitle('files', title), [updateTitle]);
-  const onEditorTitle = useCallback((title: string) => updateTitle('editor', title), [updateTitle]);
 
   const focusWindow = useCallback((id: string) => {
     setActiveId(id);
@@ -378,7 +260,7 @@ export function App() {
     setUserMenuOpen(false);
   }, []);
 
-  const openApp = useCallback((app: AppId, payload?: { path?: string }) => {
+  const openApp = useCallback((app: AppId) => {
     setAppMenuOpen(false);
     setUserMenuOpen(false);
     setAboutOpen(false);
@@ -389,34 +271,20 @@ export function App() {
     let next: WindowState[];
     if (existing) {
       targetId = existing.id;
-      const nextPayload =
-        app === 'editor' && payload?.path ? { path: payload.path } : existing.payload;
       next = prev.map((w) =>
-        w.id === existing.id
-          ? {
-              ...w,
-              z,
-              minimized: false,
-              payload: nextPayload,
-              title:
-                app === 'editor' && payload?.path ? titleFor(app, nextPayload) : w.title,
-            }
-          : w,
+        w.id === existing.id ? { ...w, z, minimized: false } : w,
       );
     } else {
       const bounds = makeBounds(app, prev.length);
       targetId = `${app}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      const resolvedPayload =
-        app === 'editor' ? { path: payload?.path ?? DEFAULT_EDITOR_PATH } : payload;
       const win: WindowState = {
         id: targetId,
         app,
-        title: titleFor(app, resolvedPayload),
+        title: titleFor(app),
         ...bounds,
         z,
         minimized: false,
         maximized: false,
-        payload: resolvedPayload,
       };
       next = [...prev, win];
     }
@@ -441,7 +309,7 @@ export function App() {
     const win: WindowState = {
       id: `terminal-${Date.now()}`,
       app: 'terminal',
-      title: 'kali@kali: ~',
+      title: titleFor('terminal'),
       ...bounds,
       z,
       minimized: false,
@@ -451,33 +319,19 @@ export function App() {
     activeIdRef.current = win.id;
     setWindows([win]);
     setActiveId(win.id);
-    setPackets(initialPackets());
     setPhase('desktop');
   }, []);
 
   const handleRestore = useCallback(() => {
-    const fresh = defaultPersisted();
-    missionsRef.current = [];
-    windowsRef.current = [];
-    activeIdRef.current = null;
-    setFs(fresh.fs);
-    setCracked(false);
-    setMissions([]);
-    setSettings(fresh.settings);
-    setWindows([]);
-    setActiveId(null);
-    setPackets(initialPackets());
-    setAppMenuOpen(false);
-    setUserMenuOpen(false);
-    setAboutOpen(false);
-    setToast(null);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // Ignore storage errors.
     }
-    zRef.current = 10;
-    setPhase('boot');
+    void resetVM().catch(() => {
+      // The VM module reloads the page; if reset fails, retry from Settings.
+      setSettings(defaultSettings());
+    });
   }, []);
 
   const resetDesktopForReboot = useCallback(() => {
@@ -524,59 +378,23 @@ export function App() {
   });
 
   const dockApps = useMemo(() => {
-    const list: AppId[] = ['terminal', 'files', 'guide', 'monitor'];
-    if (windows.some((w) => w.app === 'editor')) list.push('editor');
+    const list: AppId[] = ['terminal', 'guide'];
     list.push('settings');
     return list;
-  }, [windows]);
+  }, []);
 
   const renderApp = (win: WindowState) => {
     switch (win.app) {
       case 'terminal':
-        return (
-          <Terminal
-            fs={fs}
-            cracked={cracked}
-            completed={missions}
-            active={phase === 'desktop' && activeWin?.id === win.id}
-            size={settings.terminalSize}
-            onFsChange={handleFsChange}
-            onCracked={handleCracked}
-            onCompleteMissions={completeMissions}
-            onNetwork={addPackets}
-            onTitle={onTerminalTitle}
-          />
-        );
-      case 'files':
-        return (
-          <FileManager
-            fs={fs}
-            onOpenFile={(path) => openApp('editor', { path })}
-            onTitle={onFilesTitle}
-          />
-        );
+        return <Terminal active={phase === 'desktop' && activeWin?.id === win.id} size={settings.terminalSize} />;
       case 'guide':
-        return <LabGuide completed={missions} cracked={cracked} onCopy={copyText} />;
-      case 'monitor':
-        return (
-          <NetworkMonitor packets={packets} onAddPackets={addPackets} onClear={clearPackets} />
-        );
+        return <LabGuide onCopy={copyText} />;
       case 'settings':
         return (
           <SettingsApp
             settings={settings}
             onChange={handleSettingsChange}
             onRestore={handleRestore}
-          />
-        );
-      case 'editor':
-        return (
-          <TextEditor
-            fs={fs}
-            path={win.payload?.path ?? DEFAULT_EDITOR_PATH}
-            onSave={handleSaveFile}
-            onToast={handleToast}
-            onTitle={onEditorTitle}
           />
         );
     }
@@ -587,35 +405,11 @@ export function App() {
       <button
         type="button"
         className="desk-icon"
-        onClick={() => openApp('editor', { path: '/home/kali/notes.md' })}
-        title="Open notes.md"
-      >
-        <span className="desk-glyph desk-glyph--md" aria-hidden="true">
-          <FileText size={22} strokeWidth={1.8} />
-          <span>MD</span>
-        </span>
-        <span className="desk-label">notes.md</span>
-      </button>
-      <button
-        type="button"
-        className="desk-icon"
-        onClick={() => openApp('editor', { path: '/home/kali/hashes.txt' })}
-        title="Open hashes.txt"
-      >
-        <span className="desk-glyph desk-glyph--txt" aria-hidden="true">
-          <FileText size={22} strokeWidth={1.8} />
-          <span>TXT</span>
-        </span>
-        <span className="desk-label">hashes.txt</span>
-      </button>
-      <button
-        type="button"
-        className="desk-icon"
         onClick={() => openApp('guide')}
-        title="Open Lab Guide"
+        title="Open VM Guide"
       >
         <AppTile app="guide" size="md" />
-        <span className="desk-label">Lab Guide</span>
+        <span className="desk-label">VM Guide</span>
       </button>
     </div>
   );
@@ -641,11 +435,11 @@ export function App() {
               aria-haspopup="menu"
               aria-expanded={appMenuOpen}
             >
-              <KaliMark size={17} className="tb-mark" />
+              <VmMark size={17} className="tb-mark" />
               <span>Applications</span>
             </button>
             <div className="tb-quick" aria-label="Quick launch">
-              {(['terminal', 'files', 'guide'] as AppId[]).map((app) => (
+              {(['terminal', 'guide'] as AppId[]).map((app) => (
                 <button
                   key={app}
                   type="button"
@@ -739,8 +533,8 @@ export function App() {
                     <User size={15} strokeWidth={2.3} />
                   </span>
                   <div>
-                    <strong>kali</strong>
-                    <span>simulated guest</span>
+                    <strong>user</strong>
+                    <span>Debian 12 guest</span>
                   </div>
                 </div>
                 <button
@@ -798,8 +592,8 @@ export function App() {
 
           {phase === 'desktop' ? (
             <div className="desk-badge" aria-hidden="true">
-              <KaliMark size={13} />
-              <span>LAB-07 · lab.target · 10.10.14.23</span>
+              <VmMark size={13} />
+              <span>Debian 12 · i386 · offline sandbox</span>
             </div>
           ) : null}
         </div>
@@ -856,8 +650,8 @@ export function App() {
               <div className="about-head">
                 <AppTile app="terminal" size="md" />
                 <div className="about-title">
-                  <h2>Kali Web VM</h2>
-                  <p>Version 1.0 · LAB-07 edition</p>
+                  <h2>Linux Web VM</h2>
+                  <p>Version 2.0 · real Debian guest</p>
                 </div>
                 <button
                   type="button"
@@ -871,35 +665,30 @@ export function App() {
               <dl className="about-specs">
                 <div>
                   <dt>Guest OS</dt>
-                  <dd>Kali GNU/Linux Rolling 2026.4 · Xfce (simulated)</dd>
+                  <dd>Debian GNU/Linux 12 (bookworm) · i386 userland</dd>
+                </div>
+                <div>
+                  <dt>Engine</dt>
+                  <dd>CheerpX 1.5.4 · x86 to WebAssembly in this tab</dd>
                 </div>
                 <div>
                   <dt>Kernel</dt>
-                  <dd>6.12.9-amd64 (simulated)</dd>
+                  <dd>4.15.0-54-cheerpx (emulated Linux kernel)</dd>
                 </div>
                 <div>
-                  <dt>Machine</dt>
-                  <dd>WebVM · 2 vCPU · 4 GB RAM · 40 GB disk</dd>
+                  <dt>Disk</dt>
+                  <dd>Overlay saved in browser storage (IndexedDB)</dd>
                 </div>
                 <div>
                   <dt>Network</dt>
-                  <dd>eth0 10.0.2.15/24 · gateway 10.0.2.1</dd>
-                </div>
-                <div>
-                  <dt>Target</dt>
-                  <dd>lab.target · 10.10.14.23 (simulated)</dd>
-                </div>
-                <div>
-                  <dt>Snapshot</dt>
-                  <dd>Disk and lab progress are saved in this browser</dd>
+                  <dd>None attached · offline sandbox</dd>
                 </div>
               </dl>
               <p className="about-note">
-                <strong>This is a simulation.</strong> No real Kali kernel runs here, no
-                traffic leaves this tab and no real host is reachable. Commands such as{' '}
-                <code>nmap</code>, <code>gobuster</code>, <code>curl</code>,{' '}
-                <code>john</code> and <code>ssh</code> are teaching mocks that act on a
-                private virtual file system.
+                <strong>This is a real Linux machine, not Kali.</strong> Real bash,
+                coreutils, Python 3, gcc, git and vim run here on an emulated 32-bit x86
+                Linux kernel. It uses Debian, the distribution Kali is based on. There is no
+                network card, so internet installs and scans of other hosts do not work.
               </p>
               <div className="about-actions">
                 <button

@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, Lock, Power } from 'lucide-react';
-import { KaliMark } from './ui';
+import { VmMark } from './ui';
 
 const BOOT_MS = 2900;
 
 const BOOT_LOGS: Array<{ at: number; ok?: boolean; text: string }> = [
-  { at: 100, ok: true, text: 'Started Load Kernel Modules.' },
-  { at: 360, text: ':: Mounting /home/kali from the virtual disk ...' },
-  { at: 640, ok: true, text: 'Mounted Virtual File System.' },
-  { at: 960, text: 'Loading Linux 6.12.9-amd64 ...' },
-  { at: 1260, ok: true, text: 'Started Network Manager.' },
-  { at: 1600, ok: true, text: 'Started OpenSSH server.' },
-  { at: 1960, ok: true, text: 'Finished lab.target simulation target.' },
-  { at: 2320, ok: true, text: 'Started Xfce desktop session.' },
+  { at: 100, ok: true, text: 'Loaded CheerpX 1.5.4 x86 WebAssembly engine.' },
+  { at: 420, text: ':: Connecting to the Debian 12 root disk ...' },
+  { at: 780, ok: true, text: 'Mounted ext2 root with browser disk overlay.' },
+  { at: 1120, text: 'Starting Debian GNU/Linux 12 (bookworm) ...' },
+  { at: 1540, ok: true, text: 'Mounted /proc, /sys, /dev and /dev/pts.' },
+  { at: 1940, ok: true, text: 'Opened user session: user (uid 1000).' },
+  { at: 2340, ok: true, text: 'Guest is ready. No network card attached.' },
 ];
 
 export function BootScreen({ onDone }: { onDone: () => void }) {
@@ -40,46 +39,46 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
   const ready = progress >= 100;
 
   return (
-    <div className="boot" role="dialog" aria-label="Kali Web VM boot screen">
+    <div className="boot" role="dialog" aria-label="Linux Web VM boot screen">
       <div className="boot-grid" aria-hidden="true" />
       <header className="boot-top">
         <div className="brand">
-          <KaliMark size={25} className="brand-mark" />
-          <span className="brand-name">Kali Linux</span>
+          <VmMark size={25} className="brand-mark" />
+          <span className="brand-name">Debian Linux</span>
           <span className="brand-sep" aria-hidden="true" />
           <span className="brand-sub">Web VM</span>
         </div>
-        <span className="boot-chip">Simulated guest · no real network</span>
+        <span className="boot-chip">Real x86 Linux · offline sandbox</span>
       </header>
 
       <main className="boot-main">
         <section className="boot-hero">
-          <p className="boot-eyebrow">Kali GNU/Linux · Rolling 2026.4 · x86_64</p>
+          <p className="boot-eyebrow">Debian GNU/Linux 12 (bookworm) · i386 · CheerpX</p>
           <h1>
-            <span>Kali Linux,</span>
+            <span>A real Linux VM,</span>
             <span className="boot-h1-accent">in your browser.</span>
           </h1>
           <p className="boot-lead">
-            A complete practice desktop in one tab. Real shell commands, a virtual disk, a
-            packet monitor and one very small target range. Nothing here can touch a real
-            network.
+            Real Debian userland with real bash, coreutils, Python 3, gcc, git and vim.
+            Everything runs inside this tab on an emulated x86 kernel. Your disk is saved in
+            your browser and no network card is attached.
           </p>
           <dl className="boot-specs">
             <div>
-              <dt>CPU</dt>
-              <dd>2 vCPU</dd>
+              <dt>Guest</dt>
+              <dd>Debian 12</dd>
             </div>
             <div>
-              <dt>Memory</dt>
-              <dd>4 GB</dd>
+              <dt>Arch</dt>
+              <dd>i386</dd>
+            </div>
+            <div>
+              <dt>Kernel</dt>
+              <dd>4.15-cheerpx</dd>
             </div>
             <div>
               <dt>Disk</dt>
-              <dd>40 GB</dd>
-            </div>
-            <div>
-              <dt>Target</dt>
-              <dd>LAB-07</dd>
+              <dd>Persistent</dd>
             </div>
           </dl>
         </section>
@@ -90,7 +89,7 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
               <span className="console-dot" aria-hidden="true" />
               ttyS0 · boot log
             </span>
-            <span>lab-07</span>
+            <span>debian</span>
           </div>
           <div className="boot-log" aria-live="polite">
             {visible.map((entry) => (
@@ -109,7 +108,7 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
           </div>
           <div className="boot-progress">
             <div className="boot-progress-label">
-              <span>{ready ? 'Guest is ready' : 'Starting services'}</span>
+              <span>{ready ? 'Guest is ready' : 'Starting guest'}</span>
               <span>{Math.round(progress)}%</span>
             </div>
             <div
@@ -126,7 +125,7 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
       </main>
 
       <footer className="boot-foot">
-        <span className="boot-foot-note">Kali Web VM · LAB-07 range included</span>
+        <span className="boot-foot-note">Debian GNU/Linux 12 · CheerpX engine</span>
         <button type="button" className="boot-skip" onClick={onDone}>
           <span>Skip boot</span>
           <ArrowRight size={15} strokeWidth={2.2} />
@@ -149,7 +148,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (password === 'kali') {
+    if (password === 'debian') {
       onUnlock();
       return;
     }
@@ -179,9 +178,9 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       </div>
       <form className={`lock-card ${shake ? 'is-shaking' : ''}`} key={shake} onSubmit={submit}>
         <div className="lock-avatar">
-          <KaliMark size={30} />
+          <VmMark size={30} />
         </div>
-        <div className="lock-name">kali</div>
+        <div className="lock-name">user</div>
         <div className={`lock-sub ${error ? 'is-error' : ''}`}>
           {error ? 'Wrong password. Try again.' : 'Session locked'}
         </div>
@@ -204,7 +203,7 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
           </button>
         </label>
         <p className="lock-hint">
-          Lab password: <code>kali</code>
+          Unlock password: <code>debian</code>
         </p>
       </form>
     </div>
@@ -216,8 +215,8 @@ export function PowerOffScreen({ onPowerOn }: { onPowerOn: () => void }) {
     <div className="off" role="dialog" aria-label="Virtual machine powered off">
       <div className="off-glow" aria-hidden="true" />
       <header className="brand off-brand">
-        <KaliMark size={22} />
-        <span className="brand-name">Kali Linux</span>
+        <VmMark size={22} />
+        <span className="brand-name">Debian Linux</span>
         <span className="brand-sep" aria-hidden="true" />
         <span className="brand-sub">Web VM</span>
       </header>
@@ -227,15 +226,15 @@ export function PowerOffScreen({ onPowerOn }: { onPowerOn: () => void }) {
         </div>
         <h1>The VM is powered off.</h1>
         <p>
-          Your disk snapshot and lab progress are saved in this browser. Power on to boot
-          back into the desktop.
+          Your Debian disk stays in this browser. Power on to boot back into the desktop and
+          reconnect to the VM.
         </p>
         <button type="button" className="btn btn--primary btn--lg" onClick={onPowerOn}>
           <Power size={16} strokeWidth={2.2} />
           <span>Power on</span>
         </button>
       </div>
-      <footer className="off-foot">Kali GNU/Linux Rolling 2026.4 · simulated guest</footer>
+      <footer className="off-foot">Debian GNU/Linux 12 (bookworm) · CheerpX engine</footer>
     </div>
   );
 }

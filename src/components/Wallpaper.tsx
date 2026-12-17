@@ -1,5 +1,4 @@
 import type { ThemeId } from '../vm/types';
-import { KALI_PATH } from './ui';
 
 const PALETTES: Record<
   ThemeId,
@@ -93,8 +92,17 @@ export function Wallpaper({ theme }: { theme: ThemeId }) {
           ))}
         </g>
 
-        <g transform="translate(1005 112) scale(22.6)">
-          <path d={KALI_PATH} fill="url(#wp-dragon)" />
+        <g
+          transform="translate(1190 170)"
+          fill="none"
+          stroke="url(#wp-dragon)"
+          strokeWidth="16"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="0" y="0" width="370" height="250" rx="26" />
+          <path d="M58 78 L120 125 L58 172" />
+          <path d="M152 172 H240" />
         </g>
 
         <g fill="none" stroke="url(#wp-ridge)">
@@ -113,14 +121,14 @@ export function Wallpaper({ theme }: { theme: ThemeId }) {
           y="874"
           fontFamily="'Space Grotesk', sans-serif"
           fontWeight="600"
-          fontSize="236"
-          letterSpacing="-14"
+          fontSize="196"
+          letterSpacing="-10"
           fill="none"
           stroke={p.ghost}
           strokeOpacity="0.1"
           strokeWidth="1.4"
         >
-          KALI
+          DEBIAN
         </text>
       </svg>
       <div className="wallpaper-vignette" />

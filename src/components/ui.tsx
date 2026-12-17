@@ -1,34 +1,21 @@
-import {
-  Activity,
-  FileText,
-  Folder,
-  Settings2,
-  Target,
-  Terminal,
-} from 'lucide-react';
+import { BookOpen, Cpu, Settings2, Terminal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ThemeId } from '../vm/types';
 
-export const KALI_PATH =
-  'M12.778 5.943s-1.97-.13-5.327.92c-3.42 1.07-5.36 2.587-5.36 2.587s5.098-2.847 10.852-3.008zm7.351 3.095l.257-.017s-1.468-1.78-4.278-2.648c1.58.642 2.954 1.493 4.021 2.665zm.42.74c.039-.068.166.217.263.337.004.024.01.039-.045.027-.005-.025-.013-.032-.013-.032s-.135-.08-.177-.137c-.041-.057-.049-.157-.028-.195zm3.448 8.479s.312-3.578-5.31-4.403a18.277 18.277 0 0 0-2.524-.187c-4.506.06-4.67-5.197-1.275-5.462 1.407-.116 3.087.643 4.73 1.408-.007.204.002.385.136.552.134.168.648.35.813.445.164.094.691.43 1.014.85.07-.131.654-.512.654-.512s-.14.003-.465-.119c-.326-.122-.713-.49-.722-.511-.01-.022-.015-.055.06-.07.059-.049-.072-.207-.13-.265-.058-.058-.445-.716-.454-.73-.009-.016-.012-.031-.04-.05-.085-.027-.46.04-.46.04s-.575-.283-.774-.893c.003.107-.099.224 0 .469-.3-.127-.558-.344-.762-.88-.12.305 0 .499 0 .499s-.707-.198-.82-.85c-.124.293 0 .469 0 .469s-1.153-.602-3.069-.61c-1.283-.118-1.55-2.374-1.43-2.754 0 0-1.85-.975-5.493-1.406-3.642-.43-6.628-.065-6.628-.065s6.45-.31 11.617 1.783c.176.785.704 2.094.989 2.723-.815.563-1.733 1.092-1.876 2.97-.143 1.878 1.472 3.53 3.474 3.58 1.9.102 3.214.116 4.806.942 1.52.84 2.766 3.4 2.89 5.703.132-1.709-.509-5.383-3.5-6.498 4.181.732 4.549 3.832 4.549 3.832zM12.68 5.663l-.15-.485s-2.484-.441-5.822-.204C3.37 5.211 0 6.38 0 6.38s6.896-1.735 12.68-.717Z';
-
-export function KaliMark({ size = 24, className }: { size?: number; className?: string }) {
+export function VmMark({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <svg
+    <Cpu
       className={className}
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
+      strokeWidth={1.9}
       aria-hidden="true"
       focusable="false"
-    >
-      <path d={KALI_PATH} />
-    </svg>
+    />
   );
 }
 
-export type AppId = 'terminal' | 'files' | 'guide' | 'monitor' | 'editor' | 'settings';
+export type AppId = 'terminal' | 'guide' | 'settings';
 
 export interface AppMeta {
   name: string;
@@ -41,51 +28,26 @@ export const APPS: Record<AppId, AppMeta> = {
   terminal: {
     name: 'Terminal',
     short: 'Terminal',
-    role: 'zsh shell with the lab tools',
+    role: 'Real Debian bash shell',
     icon: Terminal,
   },
-  files: {
-    name: 'Files',
-    short: 'Files',
-    role: 'Browse the virtual disk',
-    icon: Folder,
-  },
   guide: {
-    name: 'Lab Guide',
-    short: 'Lab Guide',
-    role: 'Four objectives for LAB-07',
-    icon: Target,
-  },
-  monitor: {
-    name: 'Network Monitor',
-    short: 'Monitor',
-    role: 'Watch packets on eth0',
-    icon: Activity,
-  },
-  editor: {
-    name: 'Text Editor',
-    short: 'Editor',
-    role: 'Edit notes and plain files',
-    icon: FileText,
+    name: 'VM Guide',
+    short: 'Guide',
+    role: 'Commands and limits of this VM',
+    icon: BookOpen,
   },
   settings: {
     name: 'Settings',
     short: 'Settings',
-    role: 'Theme, text size and snapshot',
+    role: 'Theme, text size and disk reset',
     icon: Settings2,
   },
 };
 
-export const LAUNCHER_ORDER: AppId[] = [
-  'terminal',
-  'files',
-  'guide',
-  'monitor',
-  'editor',
-  'settings',
-];
+export const LAUNCHER_ORDER: AppId[] = ['terminal', 'guide', 'settings'];
 
-export const DOCK_ORDER: AppId[] = ['terminal', 'files', 'guide', 'monitor', 'settings'];
+export const DOCK_ORDER: AppId[] = ['terminal', 'guide', 'settings'];
 
 export function AppTile({
   app,
@@ -103,7 +65,7 @@ export function AppTile({
 }
 
 export const THEMES: Array<{ id: ThemeId; name: string; note: string }> = [
-  { id: 'cobalt', name: 'Cobalt Dusk', note: 'Deep navy with Kali cobalt' },
+  { id: 'cobalt', name: 'Cobalt Dusk', note: 'Deep navy with a cobalt glow' },
   { id: 'ember', name: 'Ember Ridge', note: 'Warm amber on basalt' },
   { id: 'tidal', name: 'Tidal Glass', note: 'Quiet teal and seafoam' },
 ];

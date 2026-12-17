@@ -56,7 +56,7 @@ export function LauncherMenu({ onLaunch, onAbout }: LauncherMenuProps) {
       </div>
 
       <div className="launcher-foot">
-        <span>All apps run locally in this tab.</span>
+        <span>Real Debian Linux runs locally in this tab.</span>
         <button type="button" role="menuitem" className="launcher-about" onClick={onAbout}>
           <Info size={14} strokeWidth={2} />
           <span>About this VM</span>
