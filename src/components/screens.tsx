@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ArrowRight, Lock, Power } from 'lucide-react';
 import { VmMark } from './ui';
+import { ShellArt } from './Wallpaper';
 
 const BOOT_MS = 2900;
 
@@ -55,31 +56,31 @@ export function BootScreen({
 
   return (
     <div className="boot" role="dialog" aria-label="Linux Web VM boot screen">
-      <div className="boot-grid" aria-hidden="true" />
+      <ShellArt className="boot-shell" />
       <header className="boot-top">
         <div className="brand">
-          <VmMark size={25} className="brand-mark" />
-          <span className="brand-name">Debian Linux</span>
+          <VmMark size={24} className="brand-mark" />
+          <span className="brand-name">Debian 12</span>
           <span className="brand-sep" aria-hidden="true" />
           <span className="brand-sub">Web VM</span>
         </div>
         <span className="boot-chip">
-          {networkEnabled ? 'Real x86 Linux · Tailscale on' : 'Real x86 Linux · network off'}
+          {networkEnabled ? 'x86 in WebAssembly · Tailscale on' : 'x86 in WebAssembly · network off'}
         </span>
       </header>
 
       <main className="boot-main">
         <section className="boot-hero">
-          <p className="boot-eyebrow">Debian GNU/Linux 12 (bookworm) · i386 · CheerpX</p>
           <h1>
-            <span>A real Linux VM,</span>
-            <span className="boot-h1-accent">in your browser.</span>
+            <span>A real Linux</span>
+            <span>machine, in</span>
+            <span>
+              your browser<span className="h1-stop">.</span>
+            </span>
           </h1>
           <p className="boot-lead">
-            Real Debian userland with real bash, coreutils, Python 3, gcc, git and vim.
-            Everything runs inside this tab on an emulated x86 kernel. Your disk is saved in
-            your browser. Network is off by default: curl and apt fail at once. Turn on
-            Tailscale in Settings when you need them.
+            Bash, Python 3, gcc, git and vim on a real Debian 12 userland and an emulated x86
+            kernel. Your files stay in this tab, and the network stays off until you turn it on.
           </p>
           <dl className="boot-specs">
             <div>
@@ -87,16 +88,16 @@ export function BootScreen({
               <dd>Debian 12</dd>
             </div>
             <div>
-              <dt>Arch</dt>
+              <dt>Userland</dt>
               <dd>i386</dd>
             </div>
             <div>
               <dt>Kernel</dt>
-              <dd>4.15-cheerpx</dd>
+              <dd>4.15.0-54-cheerpx</dd>
             </div>
             <div>
               <dt>Disk</dt>
-              <dd>Persistent</dd>
+              <dd>Saved in this tab</dd>
             </div>
           </dl>
         </section>
@@ -105,9 +106,9 @@ export function BootScreen({
           <div className="boot-console-top">
             <span className="console-id">
               <span className="console-dot" aria-hidden="true" />
-              ttyS0 · boot log
+              ttyS0
             </span>
-            <span>debian</span>
+            <span>boot log</span>
           </div>
           <div className="boot-log" aria-live="polite">
             {visible.map((entry) => (
@@ -143,7 +144,7 @@ export function BootScreen({
       </main>
 
       <footer className="boot-foot">
-        <span className="boot-foot-note">Debian GNU/Linux 12 · CheerpX engine</span>
+        <span className="boot-foot-note">Debian GNU/Linux 12 (bookworm) · CheerpX 1.5.4</span>
         <button type="button" className="boot-skip" onClick={onDone}>
           <span>Skip boot</span>
           <ArrowRight size={15} strokeWidth={2.2} />
@@ -196,9 +197,9 @@ export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
       </div>
       <form className={`lock-card ${shake ? 'is-shaking' : ''}`} key={shake} onSubmit={submit}>
         <div className="lock-avatar">
-          <VmMark size={30} />
+          <VmMark size={42} />
         </div>
-        <div className="lock-name">user</div>
+        <div className="lock-name">root</div>
         <div className={`lock-sub ${error ? 'is-error' : ''}`}>
           {error ? 'Wrong password. Try again.' : 'Session locked'}
         </div>
@@ -232,15 +233,16 @@ export function PowerOffScreen({ onPowerOn }: { onPowerOn: () => void }) {
   return (
     <div className="off" role="dialog" aria-label="Virtual machine powered off">
       <div className="off-glow" aria-hidden="true" />
+      <ShellArt className="off-shell" />
       <header className="brand off-brand">
         <VmMark size={22} />
-        <span className="brand-name">Debian Linux</span>
+        <span className="brand-name">Debian 12</span>
         <span className="brand-sep" aria-hidden="true" />
         <span className="brand-sub">Web VM</span>
       </header>
       <div className="off-center">
         <div className="off-icon">
-          <Power size={30} strokeWidth={1.8} />
+          <Power size={28} strokeWidth={1.9} />
         </div>
         <h1>The VM is powered off.</h1>
         <p>
@@ -252,7 +254,7 @@ export function PowerOffScreen({ onPowerOn }: { onPowerOn: () => void }) {
           <span>Power on</span>
         </button>
       </div>
-      <footer className="off-foot">Debian GNU/Linux 12 (bookworm) · CheerpX engine</footer>
+      <footer className="off-foot">Debian GNU/Linux 12 (bookworm) · CheerpX 1.5.4</footer>
     </div>
   );
 }

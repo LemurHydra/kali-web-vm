@@ -1,5 +1,20 @@
 @media (max-width: 1120px) {
-  .tb-quick {
+  .boot-main {
+    gap: 32px;
+  }
+
+  .boot-log {
+    font-size: 11px;
+  }
+
+  .boot-specs > div {
+    padding-right: 16px;
+    margin-right: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tb-tasks {
     display: none;
   }
 
@@ -8,32 +23,22 @@
   }
 
   .boot-main {
-    gap: 36px;
-  }
-
-  .boot-log {
-    font-size: 11.5px;
-  }
-}
-
-@media (max-width: 900px) {
-  .tb-status {
-    display: none;
-  }
-
-  .boot-main {
     grid-template-columns: 1fr;
     align-items: start;
     gap: 26px;
-    padding-top: 22px;
+    max-width: 760px;
+    padding-top: 20px;
   }
 
-  .boot-hero {
-    padding-top: 0;
+  .boot-shell {
+    width: 700px;
+    right: -260px;
+    top: -230px;
+    opacity: 0.36;
   }
 
   .boot-hero h1 {
-    font-size: clamp(48px, 12vw, 86px);
+    font-size: clamp(48px, 9.6vw, 82px);
   }
 
   .boot-lead {
@@ -46,102 +51,67 @@
     margin-top: 22px;
   }
 
-  .boot-log {
-    height: 170px;
-    padding-top: 14px;
-  }
-
   .boot-console {
     max-width: 640px;
+  }
+
+  .boot-log {
+    height: 178px;
+    padding-top: 14px;
   }
 }
 
 /* Compact desktop, at or below 820px */
 @media (max-width: 820px) {
-  .term--sm {
-    --term-font: 10.2px;
-  }
-
-  .term--md {
-    --term-font: 11.2px;
-  }
-
-  .term--lg {
-    --term-font: 12.6px;
-  }
-
-  .term-scroll {
-    padding: 12px 10px 14px;
-  }
-
   .topbar {
-    gap: 6px;
+    gap: 8px;
     padding: 0 8px;
-  }
-
-  .tb-quick,
-  .tb-tasks,
-  .tb-status,
-  .tb-date {
-    display: none;
-  }
-
-  .tb-apps {
-    gap: 7px;
-    padding: 0 8px 0 6px;
-    font-size: 12px;
   }
 
   .topbar-right {
     gap: 8px;
   }
 
-  .desk-icons,
-  .desk-badge {
+  .tb-date {
+    display: none;
+  }
+
+  .desk-icons {
     display: none;
   }
 
   .dock {
     bottom: 10px;
-    gap: 2px;
-    padding: 6px 8px;
-    border-radius: 18px;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 9px;
   }
 
   .dock-item {
-    width: 46px;
-    height: 44px;
-    border-radius: 12px;
+    height: 40px;
+    padding: 0 7px;
+    gap: 0;
   }
 
-  .dock-item:hover {
-    background: transparent;
-    transform: none;
-  }
-
-  .dock-item .app-tile {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-  }
-
-  .dock-dot {
-    bottom: 0;
-  }
-
-  .dock-tip {
+  .dock-label {
     display: none;
   }
 
+  .dock-item .app-tile {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+  }
+
   .toast {
-    left: 14px;
-    right: 14px;
-    bottom: 82px;
+    left: 12px;
+    right: 12px;
+    bottom: 76px;
     max-width: none;
   }
 
   .menu-wrap {
-    top: 44px;
+    top: 48px;
   }
 
   .menu-wrap--left {
@@ -154,7 +124,7 @@
 
   .launcher {
     width: calc(100vw - 16px);
-    max-height: calc(100dvh - 110px);
+    max-height: calc(100dvh - 108px);
     overflow-y: auto;
   }
 
@@ -163,122 +133,33 @@
   }
 
   .guide {
-    padding: 16px 14px 14px;
+    padding: 20px 18px 16px;
   }
 
-  .guide-head {
-    gap: 12px;
+  .guide-topic {
+    padding: 18px 0 18px 46px;
   }
 
-  .progress-ring {
-    width: 56px;
-    height: 56px;
-  }
-
-  .mission-body {
-    padding: 0 13px 14px 15px;
-  }
-
-  .fm {
-    flex-direction: column;
-  }
-
-  .fm-side {
-    width: auto;
-    flex-direction: row;
-    gap: 4px;
-    padding: 7px 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-    scrollbar-width: none;
-  }
-
-  .fm-side::-webkit-scrollbar {
-    display: none;
-  }
-
-  .fm-place {
-    flex: none;
-    width: auto;
-    padding: 6px 9px;
-    font-size: 12px;
-  }
-
-  .fm-place.is-current {
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
-
-  .fm-bar {
-    gap: 6px;
-    padding: 7px 8px;
-  }
-
-  .fm-cols,
-  .fm-row {
-    grid-template-columns: minmax(0, 1fr) 72px;
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  .fm-cols span:nth-child(3),
-  .fm-cols span:nth-child(4),
-  .fm-row .fm-cell:nth-child(3),
-  .fm-row .fm-cell:nth-child(4) {
-    display: none;
-  }
-
-  .fm-list {
-    padding: 5px 4px;
-  }
-
-  .editor-bar {
-    padding: 7px 10px;
-  }
-
-  .editor-area {
-    padding: 14px 14px 18px;
-    font-size: 12.5px;
-  }
-
-  .editor-status-meta {
-    display: none;
-  }
-
-  .mon-filter {
-    flex-basis: 100%;
-    order: 5;
-  }
-
-  .mon-stats-note {
-    display: none;
-  }
-
-  .pkt-detail {
-    min-height: 120px;
-  }
-
-  .pkt-layer {
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .pkt-layer > span {
-    width: auto;
+  .guide-topic-num {
+    top: 17px;
+    font-size: 22px;
   }
 
   .settings {
-    padding: 16px 15px 12px;
+    padding: 20px 18px 14px;
+  }
+
+  .net-settings-panel {
+    padding: 12px;
   }
 
   .about {
-    padding: 16px 16px 14px;
+    padding: 18px 18px 16px;
   }
 
   .about-specs > div {
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 10px;
   }
 
   .lock {
@@ -287,15 +168,16 @@
   }
 
   .lock-time {
-    font-size: clamp(56px, 18vw, 84px);
-  }
-
-  .lock-date {
-    font-size: 13.5px;
+    font-size: clamp(58px, 16vw, 92px);
   }
 
   .lock-card {
     padding: 22px 18px 18px;
+  }
+
+  .off-shell {
+    width: 720px;
+    right: -300px;
   }
 }
 
@@ -304,40 +186,24 @@
     padding: 16px 16px 14px;
   }
 
+  .boot-shell {
+    width: 540px;
+    right: -260px;
+    top: -190px;
+    opacity: 0.34;
+  }
+
   .boot-chip {
     display: none;
   }
 
-  .boot-eyebrow {
-    margin-bottom: 14px;
-    font-size: 10.5px;
+  .brand {
+    gap: 8px;
+    font-size: 13.5px;
   }
 
-  .boot-hero h1 {
-    font-size: clamp(46px, 14vw, 70px);
-  }
-
-  .boot-lead {
-    margin-top: 16px;
-    font-size: 14px;
-    line-height: 1.58;
-  }
-
-  .boot-specs {
-    margin-top: 20px;
-  }
-
-  .boot-specs > div {
-    margin-right: 12px;
-    padding: 9px 12px 9px 0;
-  }
-
-  .boot-specs dt {
-    font-size: 9px;
-  }
-
-  .boot-specs dd {
-    font-size: 13px;
+  .brand-sub {
+    font-size: 11px;
   }
 
   .boot-main {
@@ -345,25 +211,76 @@
     padding-top: 18px;
   }
 
-  .boot-log {
-    height: 164px;
-    gap: 6px;
-    padding: 12px 14px 10px;
-    font-size: 10.8px;
+  .boot-hero h1 {
+    font-size: clamp(38px, 11.6vw, 54px);
+    font-stretch: 100%;
+    letter-spacing: -0.038em;
+  }
+
+  .boot-lead {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.56;
+  }
+
+  .boot-specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .boot-specs > div {
+    padding: 10px 12px 10px 0;
+    margin-right: 0;
+    border-right: none;
+  }
+
+  .boot-specs > div:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+
+  .boot-specs > div:nth-child(even) {
+    padding-left: 14px;
+    padding-right: 0;
+  }
+
+  .boot-specs > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .boot-specs dt {
+    font-size: 10px;
+  }
+
+  .boot-specs dd {
+    font-size: 13px;
+    white-space: normal;
   }
 
   .boot-console-top {
-    padding: 11px 14px;
+    padding: 10px 14px;
     font-size: 10.5px;
   }
 
+  .boot-log {
+    height: 170px;
+    gap: 5px;
+    padding: 13px 14px 10px;
+    font-size: 10.4px;
+  }
+
   .boot-progress {
-    padding: 12px 14px 14px;
+    padding: 11px 14px 14px;
+  }
+
+  .boot-progress-label span:last-child {
+    font-size: 19px;
   }
 
   .boot-foot {
     justify-content: center;
-    padding-top: 12px;
+    padding-top: 10px;
   }
 
   .boot-foot-note {
@@ -371,11 +288,11 @@
   }
 
   .guide {
-    padding: 15px 13px 12px;
+    padding: 18px 15px 14px;
   }
 
   .guide h2 {
-    font-size: 24px;
+    font-size: 27px;
   }
 
   .guide-intro {
@@ -383,94 +300,88 @@
   }
 
   .guide-tag {
-    font-size: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    font-size: 10.5px;
   }
 
-  .guide-win {
-    gap: 11px;
-    padding: 13px;
+  .guide-topic {
+    padding: 18px 0 18px 42px;
   }
 
-  .guide-win h3 {
-    font-size: 15.5px;
+  .guide-topic-num {
+    top: 17px;
+    font-size: 21px;
   }
 
-  .guide-win p {
+  .guide-topic h3 {
+    font-size: 17.5px;
+  }
+
+  .guide-topic-detail {
     font-size: 12.5px;
   }
 
-  .mission-head {
-    gap: 10px;
-    padding: 11px;
-  }
-
-  .mission-title {
-    font-size: 14px;
-  }
-
-  .mission-summary {
-    font-size: 12px;
+  .cmd-chip {
+    padding-left: 28px;
   }
 
   .cmd-chip code {
     font-size: 11.5px;
   }
 
+  .guide-limits {
+    padding: 15px;
+  }
+
   .theme-grid {
-    gap: 7px;
+    gap: 6px;
   }
 
   .theme-card {
-    padding: 6px 6px 8px;
+    border-radius: 5px;
   }
 
   .theme-swatch {
-    height: 46px;
+    height: 44px;
   }
 
   .theme-name {
+    padding: 0 7px;
     font-size: 11.5px;
   }
 
   .theme-note {
+    padding: 0 7px;
     font-size: 10.5px;
   }
 
-  .mon-toolbar {
-    gap: 7px;
-    padding: 8px 9px;
+  .settings {
+    padding: 18px 15px 12px;
   }
 
-  .mon-stats {
-    gap: 12px;
-    padding: 7px 11px;
+  .settings-section-head h3 {
+    font-size: 15px;
   }
 
-  .pkt-detail {
-    padding: 10px 11px 12px;
+  .net-settings-panel {
+    padding: 11px;
   }
 
-  .lock-time {
-    font-size: clamp(52px, 17vw, 76px);
+  .segmented button {
+    padding: 0 12px;
   }
 
-  .lock-hint {
-    font-size: 11.5px;
+  .about {
+    padding: 16px 15px 14px;
   }
 
   .about-title h2 {
-    font-size: 18px;
+    font-size: 20px;
   }
 
-  .icon-btn {
+  .about .icon-btn {
     width: 34px;
     height: 34px;
-  }
-
-  .icon-btn--tiny {
-    width: 26px;
-    height: 26px;
   }
 
   .win-btn {
@@ -483,8 +394,31 @@
     padding-left: 9px;
   }
 
+  .lock-time {
+    font-size: clamp(52px, 17vw, 76px);
+  }
+
+  .lock-hint {
+    font-size: 11.5px;
+  }
+
+  .off {
+    padding: 18px 16px;
+  }
+
+  .off-shell {
+    width: 620px;
+    right: -280px;
+    opacity: 0.3;
+  }
+
   .off-center {
-    padding: 12px;
+    padding: 16px 0;
+  }
+
+  .off-center h1 {
+    font-size: clamp(40px, 13vw, 58px);
+    font-stretch: 100%;
   }
 
   .off-center p {
@@ -505,9 +439,5 @@
   .boot-cursor {
     animation: none;
     opacity: 1;
-  }
-
-  .pulse-dot {
-    animation: none;
   }
 }

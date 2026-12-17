@@ -1,286 +1,101 @@
+/* VM Guide: a field manual in chapters */
 .guide {
   height: 100%;
   overflow-y: auto;
-  padding: 22px 22px 16px;
-  background: radial-gradient(90% 50% at 100% 0%, rgba(var(--accent-rgb), 0.08), transparent 60%),
-    #090f1a;
-  color: var(--text);
+  padding: 28px 30px 20px;
+  background: #150e11;
+  color: var(--paper);
 }
 
 .guide-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.guide-head-text {
-  min-width: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .guide-tag {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   color: var(--accent);
 }
 
 .guide h2 {
   margin: 0;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--text);
+  max-width: 15ch;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: var(--paper);
 }
 
 .guide-intro {
-  margin: 10px 0 0;
-  max-width: 52ch;
+  margin: 14px 0 0;
+  max-width: 58ch;
   font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-
-.guide-progress {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  padding-top: 4px;
-}
-
-.progress-ring {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.progress-ring::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: #0b1322;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.progress-ring span {
-  position: relative;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
-.progress-ring small {
-  margin-left: 1px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-3);
-}
-
-.progress-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  color: var(--text-3);
-}
-
-.guide-win {
-  display: flex;
-  gap: 14px;
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 14px;
-  border: 1px solid rgba(95, 227, 169, 0.32);
-  background: linear-gradient(135deg, rgba(95, 227, 169, 0.12), rgba(95, 227, 169, 0.03));
-  animation: card-in 0.35s ease both;
-}
-
-.guide-win-icon {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: rgba(95, 227, 169, 0.16);
-  color: var(--success);
-}
-
-.guide-win-text {
-  min-width: 0;
-}
-
-.guide-win h3 {
-  margin: 1px 0 5px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: #d9f8ea;
-}
-
-.guide-win p {
-  margin: 0 0 11px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--text-2);
-}
-
-.guide-win p code {
-  color: color-mix(in srgb, var(--accent) 78%, white);
-  font-size: 12px;
-}
-
-.mission-list {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.mission {
-  border-radius: 13px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.022);
-  transition: border-color 0.18s, background 0.18s;
-}
-
-.mission.is-open {
-  background: rgba(255, 255, 255, 0.035);
-  border-color: var(--line-strong);
-}
-
-.mission.is-active {
-  border-color: rgba(var(--accent-rgb), 0.38);
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), rgba(255, 255, 255, 0.02));
-}
-
-.mission.is-done {
-  border-color: rgba(95, 227, 169, 0.2);
-}
-
-.mission-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 13px;
-  border-radius: 12px;
-  text-align: left;
-}
-
-.mission-head:hover {
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.mission-status {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: rgba(4, 8, 15, 0.4);
-  color: var(--text-3);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.mission.is-active .mission-status {
-  color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.5);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.07);
-}
-
-.mission.is-done .mission-status {
-  color: #05241a;
-  background: var(--success);
-  border-color: transparent;
-}
-
-.mission-heading {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mission-meta {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  color: var(--text-3);
-}
-
-.mission.is-active .mission-meta {
-  color: var(--accent);
-}
-
-.mission.is-done .mission-meta {
-  color: var(--success);
-}
-
-.mission-title {
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.008em;
-  color: var(--text);
-}
-
-.mission-summary {
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-3);
-}
-
-.mission-chevron {
-  flex: none;
-  color: var(--text-3);
-  transition: transform 0.2s ease, color 0.2s;
-}
-
-.mission-chevron.is-open {
-  transform: rotate(180deg);
-  color: var(--text);
-}
-
-.mission-body {
-  padding: 0 16px 16px 57px;
-  animation: body-in 0.22s ease both;
-}
-
-.mission-detail {
-  margin: 0;
-  font-size: 13px;
   line-height: 1.62;
   color: var(--text-2);
 }
 
-.mission-help {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--text-4);
+.guide-topics {
+  margin-top: 2px;
+}
+
+.guide-topic {
+  position: relative;
+  padding: 22px 0 22px 58px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-topic-head {
+  display: block;
+}
+
+.guide-topic-num {
+  position: absolute;
+  left: 0;
+  top: 21px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.guide-topic h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: 104%;
+  letter-spacing: -0.022em;
+  color: var(--paper);
+}
+
+.guide-topic-summary {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.guide-topic-detail {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  font-size: 13px;
+  line-height: 1.66;
+  color: var(--text-2);
 }
 
 .hint-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 .hint {
@@ -297,14 +112,32 @@
 }
 
 .cmd-chip {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 6px 6px 6px 11px;
-  border-radius: 9px;
-  border: 1px solid var(--line-strong);
-  background: rgba(4, 8, 15, 0.72);
+  padding: 8px 8px 8px 32px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: #0f0a0c;
+  transition: border-color 0.14s;
+}
+
+.cmd-chip:hover {
+  border-color: var(--line-strong);
+}
+
+.cmd-chip::before {
+  content: '$';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .cmd-chip code {
@@ -314,7 +147,7 @@
   padding: 3px 0;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: #d7e6ff;
+  color: var(--paper);
   white-space: nowrap;
   scrollbar-width: none;
 }
@@ -327,148 +160,68 @@
   flex: none;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.02em;
   color: var(--text-3);
 }
 
 .cmd-chip .icon-btn {
-  color: var(--accent);
+  color: var(--text-3);
+  border-radius: 4px;
 }
 
 .cmd-chip .icon-btn:hover {
   background: var(--accent-soft);
-}
-
-.mission-body > .cmd-chip {
-  margin-top: 12px;
-}
-
-.secret-locked {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  border: 1px dashed var(--line-strong);
-  color: var(--text-3);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.secret-locked svg {
-  flex: none;
-}
-
-.mission-captured {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 13px;
-  color: var(--success);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* Real VM guide topics */
-.guide-topics {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.guide-topic {
-  padding: 16px;
-  border-radius: 13px;
-  border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.022);
-}
-
-.guide-topic-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.guide-topic-num {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--accent-rgb), 0.5);
-  background: var(--accent-soft);
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
-.guide-topic h3 {
-  margin: 2px 0 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
-}
-
-.guide-topic-summary {
-  margin: 3px 0 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-3);
-}
-
-.guide-topic-detail {
-  margin: 11px 0 0;
-  font-size: 13px;
-  line-height: 1.62;
-  color: var(--text-2);
 }
 
 .guide-limits {
-  margin-top: 14px;
-  padding: 16px;
-  border-radius: 13px;
-  border: 1px dashed var(--line-strong);
-  background: rgba(4, 8, 15, 0.4);
+  margin-top: 26px;
+  padding: 18px 20px;
+  border-left: 3px solid var(--accent);
+  background: #1c1316;
 }
 
 .guide-limits h3 {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 800;
+  font-stretch: 104%;
+  letter-spacing: -0.015em;
+  color: var(--paper);
 }
 
 .guide-limits ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 17px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.62;
   color: var(--text-2);
 }
 
+.guide-limits li::marker {
+  color: var(--accent);
+}
+
 .guide-limits-note {
-  margin: 11px 0 0;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-3);
 }
 
 .guide-foot {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 20px;
   padding-top: 4px;
-  text-align: center;
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
   color: var(--text-4);
 }

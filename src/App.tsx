@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BatteryFull,
   Check,
   ChevronDown,
   Info,
@@ -8,7 +7,6 @@ import {
   Power,
   RotateCcw,
   User,
-  Volume2,
   Wifi,
   X,
 } from 'lucide-react';
@@ -30,7 +28,7 @@ import type { Settings, ThemeId } from './vm/types';
 
 type Phase = 'boot' | 'desktop' | 'locked' | 'off';
 
-const TOPBAR_HEIGHT = 38;
+const TOPBAR_HEIGHT = 42;
 const COMPACT_QUERY = '(max-width: 820px)';
 const DEFAULT_SETTINGS: Settings = { theme: 'cobalt', terminalSize: 'md', networkEnabled: false };
 
@@ -522,20 +520,6 @@ export function App() {
               <VmMark size={17} className="tb-mark" />
               <span>Applications</span>
             </button>
-            <div className="tb-quick" aria-label="Quick launch">
-              {(['terminal', 'guide'] as AppId[]).map((app) => (
-                <button
-                  key={app}
-                  type="button"
-                  className="tb-quick-btn"
-                  onClick={() => openApp(app)}
-                  aria-label={`Open ${APPS[app].name}`}
-                  title={APPS[app].name}
-                >
-                  <AppTile app={app} size="xs" />
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="tb-tasks" role="group" aria-label="Open windows">
@@ -583,8 +567,6 @@ export function App() {
                 <Wifi size={15} strokeWidth={2} />
                 <span className="tb-net-dot" aria-hidden="true" />
               </button>
-              <Volume2 size={15} strokeWidth={2} />
-              <BatteryFull size={16} strokeWidth={2} />
             </div>
             <div className="tb-clock" aria-label={`${timeStr}, ${dateStr}`}>
               <span className="tb-time">{timeStr}</span>
@@ -745,9 +727,8 @@ export function App() {
                   aria-pressed={isActive}
                   title={APPS[app].name}
                 >
-                  <AppTile app={app} size="md" />
-                  <span className="dock-tip">{APPS[app].name}</span>
-                  <span className="dock-dot" aria-hidden="true" />
+                  <AppTile app={app} size="sm" />
+                  <span className="dock-label">{APPS[app].name}</span>
                 </button>
               );
             })}
@@ -781,7 +762,7 @@ export function App() {
                 <AppTile app="terminal" size="md" />
                 <div className="about-title">
                   <h2>Linux Web VM</h2>
-                  <p>Version 2.1 · real Debian guest</p>
+                  <p>Colophon · Debian GNU/Linux 12 (bookworm)</p>
                 </div>
                 <button
                   type="button"

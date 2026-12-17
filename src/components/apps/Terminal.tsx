@@ -21,9 +21,9 @@ interface TerminalProps {
 const FONT_SIZE: Record<TerminalSize, number> = { sm: 12, md: 13.5, lg: 15.5 };
 
 function cssAccent(el: HTMLElement | null): string {
-  if (!el) return '#5b93ff';
+  if (!el) return '#ef3b5c';
   const value = getComputedStyle(el).getPropertyValue('--accent').trim();
-  return value || '#5b93ff';
+  return value || '#ef3b5c';
 }
 
 export function Terminal({ active, size }: TerminalProps) {
@@ -61,11 +61,11 @@ export function Terminal({ active, size }: TerminalProps) {
       lineHeight: 1.3,
       scrollback: 6000,
       theme: {
-        background: '#070c15',
-        foreground: '#dbe4f2',
+        background: '#0f0a0c',
+        foreground: '#f0e6d8',
         cursor: cssAccent(host),
-        cursorAccent: '#070c15',
-        selectionBackground: 'rgba(120, 160, 255, 0.32)',
+        cursorAccent: '#0f0a0c',
+        selectionBackground: 'rgba(239, 59, 92, 0.32)',
       },
     });
     const fit = new FitAddon();

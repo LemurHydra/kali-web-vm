@@ -5,15 +5,27 @@
   padding: 0;
   height: 100%;
   min-height: 0;
-  background: radial-gradient(120% 90% at 85% 0%, rgba(var(--accent-rgb), 0.07), transparent 55%),
-    #070c15;
+  background: #0f0a0c;
+  color: var(--paper);
   cursor: text;
+}
+
+.term--sm {
+  --term-font: 12px;
+}
+
+.term--md {
+  --term-font: 13.5px;
+}
+
+.term--lg {
+  --term-font: 15.5px;
 }
 
 .realterm-host {
   position: absolute;
   inset: 0;
-  padding: 12px 6px 12px 14px;
+  padding: 14px 8px 14px 16px;
 }
 
 .realterm-host .xterm {
@@ -30,8 +42,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(120% 90% at 85% 0%, rgba(var(--accent-rgb), 0.08), transparent 55%),
-    #070c15;
+  background: radial-gradient(120% 90% at 88% 0%, rgba(var(--accent-rgb), 0.09), transparent 56%),
+    #0f0a0c;
   overflow-y: auto;
 }
 
@@ -54,23 +66,27 @@
 }
 
 .realterm-boot h3 {
-  margin: 4px 0 0;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--text);
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  font-stretch: 104%;
+  letter-spacing: -0.02em;
+  color: var(--paper);
 }
 
 .realterm-boot p {
   margin: 0;
   font-size: 12.5px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--text-2);
   word-break: break-word;
 }
 
 .realterm-boot .realterm-hint {
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
   color: var(--text-4);
 }
 
@@ -92,188 +108,4 @@
   .realterm-host {
     padding: 10px 4px 10px 10px;
   }
-}
-
-.terminal {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  background: radial-gradient(120% 90% at 85% 0%, rgba(var(--accent-rgb), 0.07), transparent 55%),
-    #070c15;
-  color: #dbe4f2;
-  font-family: var(--font-mono);
-  font-size: var(--term-font, 13.5px);
-  line-height: 1.55;
-  cursor: text;
-}
-
-.term--sm {
-  --term-font: 12px;
-}
-
-.term--md {
-  --term-font: 13.5px;
-}
-
-.term--lg {
-  --term-font: 15.5px;
-}
-
-.term-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 16px 18px 18px;
-}
-
-.term-log {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.term-entry {
-  display: flex;
-  flex-direction: column;
-}
-
-.term-cmdblock {
-  margin-top: 10px;
-}
-
-.term-prompt-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  min-height: 1.45em;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.term-cmdblock .t-user,
-.term-cmdblock .t-host,
-.term-live .t-user,
-.term-live .t-host {
-  color: var(--accent);
-  font-weight: 500;
-}
-
-.term-cmdblock.is-remote .t-user,
-.term-cmdblock.is-remote .t-host,
-.term-live.is-remote .t-user,
-.term-live.is-remote .t-host {
-  color: var(--success);
-}
-
-.t-dim {
-  color: #7085a5;
-}
-
-.t-path {
-  color: color-mix(in srgb, var(--accent) 60%, white);
-}
-
-.term-cmdblock.is-remote .t-path,
-.term-live.is-remote .t-path {
-  color: color-mix(in srgb, var(--success) 70%, white);
-}
-
-.t-sym {
-  color: var(--accent);
-}
-
-.term-cmdblock.is-remote .t-sym,
-.term-live.is-remote .t-sym {
-  color: var(--success);
-}
-
-.t-cmd {
-  color: #f1f6ff;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.term-line {
-  min-height: 1.55em;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.tone-default {
-  color: #dbe4f2;
-}
-
-.tone-dim {
-  color: #7486a2;
-}
-
-.tone-accent {
-  color: color-mix(in srgb, var(--accent) 78%, white);
-}
-
-.tone-success {
-  color: var(--success);
-}
-
-.tone-warn {
-  color: var(--warn);
-}
-
-.tone-danger {
-  color: var(--danger);
-}
-
-.tone-heading {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.tone-flag {
-  margin: 2px 0;
-  padding-left: 8px;
-  border-left: 2px solid var(--warn);
-  background: rgba(255, 182, 92, 0.09);
-  color: var(--warn);
-  font-weight: 600;
-}
-
-.term-live {
-  margin-top: 10px;
-}
-
-.term-live--password {
-  margin-top: 8px;
-}
-
-.term-live--password .term-prompt-line {
-  flex-wrap: nowrap;
-}
-
-.term-input {
-  flex: 1 1 60px;
-  width: 100%;
-  min-width: 40px;
-  margin: 0;
-  padding: 0 0 0 1ch;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #f5f9ff;
-  font: inherit;
-  line-height: inherit;
-  caret-color: var(--accent);
-}
-
-.term-live--password .term-input {
-  padding-left: 0;
-}
-
-.term-input:disabled {
-  opacity: 0.65;
-}
-
-.term-input::placeholder {
-  color: #6b7e9b;
 }

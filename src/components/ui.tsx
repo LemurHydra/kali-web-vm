@@ -1,17 +1,27 @@
-import { BookOpen, Cpu, Settings2, Terminal } from 'lucide-react';
+import { BookOpen, Settings2, Terminal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ThemeId } from '../vm/types';
 
 export function VmMark({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <Cpu
+    <svg
       className={className}
       width={size}
       height={size}
-      strokeWidth={1.9}
+      viewBox="0 0 24 24"
       aria-hidden="true"
       focusable="false"
-    />
+    >
+      <rect x="1" y="1" width="22" height="22" rx="4.5" fill="currentColor" />
+      <path
+        d="M6.4 8.2 10.9 12l-4.5 3.8M12.9 15.8h4.7"
+        fill="none"
+        stroke="var(--mark-ink, #150c0f)"
+        strokeWidth="2.1"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+    </svg>
   );
 }
 
@@ -59,13 +69,13 @@ export function AppTile({
   const Icon = APPS[app].icon;
   return (
     <span className={`app-tile app-tile--${app} app-tile--${size}`} aria-hidden="true">
-      <Icon strokeWidth={1.9} />
+      <Icon strokeWidth={2} />
     </span>
   );
 }
 
 export const THEMES: Array<{ id: ThemeId; name: string; note: string }> = [
-  { id: 'cobalt', name: 'Cobalt Dusk', note: 'Deep navy with a cobalt glow' },
-  { id: 'ember', name: 'Ember Ridge', note: 'Warm amber on basalt' },
-  { id: 'tidal', name: 'Tidal Glass', note: 'Quiet teal and seafoam' },
+  { id: 'cobalt', name: 'Debian Rose', note: 'Ink black with vermilion' },
+  { id: 'ember', name: 'Copper', note: 'Burnt umber with amber' },
+  { id: 'tidal', name: 'Sea Glass', note: 'Deep teal with seafoam' },
 ];
