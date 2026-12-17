@@ -5,18 +5,33 @@ import { VmMark } from './ui';
 
 const BOOT_MS = 2900;
 
-const BOOT_LOGS: Array<{ at: number; ok?: boolean; text: string }> = [
-  { at: 100, ok: true, text: 'Loaded CheerpX 1.5.4 x86 WebAssembly engine.' },
-  { at: 420, text: ':: Connecting to the Debian 12 root disk ...' },
-  { at: 780, ok: true, text: 'Mounted ext2 root with browser disk overlay.' },
-  { at: 1120, text: 'Starting Debian GNU/Linux 12 (bookworm) ...' },
-  { at: 1540, ok: true, text: 'Mounted /proc, /sys, /dev and /dev/pts.' },
-  { at: 1940, ok: true, text: 'Opened user session: user (uid 1000).' },
-  { at: 2340, ok: true, text: 'Guest is ready. No network card attached.' },
-];
+function bootLogs(networkEnabled: boolean): Array<{ at: number; ok?: boolean; text: string }> {
+  return [
+    { at: 100, ok: true, text: 'Loaded CheerpX 1.5.4 x86 WebAssembly engine.' },
+    { at: 420, text: ':: Connecting to the Debian 12 root disk ...' },
+    { at: 780, ok: true, text: 'Mounted ext2 root with browser disk overlay.' },
+    { at: 1120, text: 'Starting Debian GNU/Linux 12 (bookworm) ...' },
+    { at: 1540, ok: true, text: 'Mounted /proc, /sys, /dev and /dev/pts.' },
+    { at: 1940, ok: true, text: 'Opened shell as root in /home/user (uid 0).' },
+    {
+      at: 2340,
+      ok: true,
+      text: networkEnabled
+        ? 'Guest is ready. Tailscale network is enabled.'
+        : 'Guest is ready. Network is off.',
+    },
+  ];
+}
 
-export function BootScreen({ onDone }: { onDone: () => void }) {
+export function BootScreen({
+  onDone,
+  networkEnabled,
+}: {
+  onDone: () => void;
+  networkEnabled: boolean;
+}) {
   const [elapsed, setElapsed] = useState(0);
+  const logs = bootLogs(networkEnabled);
 
   useEffect(() => {
     const start = performance.now();
@@ -35,7 +50,7 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   const progress = Math.min(100, (elapsed / BOOT_MS) * 100);
-  const visible = BOOT_LOGS.filter((entry) => elapsed >= entry.at);
+  const visible = logs.filter((entry) => elapsed >= entry.at);
   const ready = progress >= 100;
 
   return (
@@ -48,7 +63,9 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
           <span className="brand-sep" aria-hidden="true" />
           <span className="brand-sub">Web VM</span>
         </div>
-        <span className="boot-chip">Real x86 Linux · offline sandbox</span>
+        <span className="boot-chip">
+          {networkEnabled ? 'Real x86 Linux · Tailscale on' : 'Real x86 Linux · network off'}
+        </span>
       </header>
 
       <main className="boot-main">
@@ -61,7 +78,8 @@ export function BootScreen({ onDone }: { onDone: () => void }) {
           <p className="boot-lead">
             Real Debian userland with real bash, coreutils, Python 3, gcc, git and vim.
             Everything runs inside this tab on an emulated x86 kernel. Your disk is saved in
-            your browser and no network card is attached.
+            your browser. Network is off by default; turn on Tailscale in Settings when you
+            need curl or apt.
           </p>
           <dl className="boot-specs">
             <div>

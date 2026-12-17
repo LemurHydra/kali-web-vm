@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { Check, Info, RotateCcw } from 'lucide-react';
 import type { Settings, TerminalSize, ThemeId } from '../../vm/types';
+import type { NetworkState } from '../../vm/realvm';
 import { THEMES } from '../ui';
+import { NetworkPanel } from '../NetworkPanel';
 
 interface SettingsAppProps {
   settings: Settings;
+  net: NetworkState;
   onChange: (patch: Partial<Settings>) => void;
+  onNetworkToggle: (enabled: boolean) => void;
+  onCopy: (text: string) => void;
   onRestore: () => void;
 }
 
@@ -15,7 +20,14 @@ const SIZES: Array<{ id: TerminalSize; label: string }> = [
   { id: 'lg', label: 'Large' },
 ];
 
-export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps) {
+export function SettingsApp({
+  settings,
+  net,
+  onChange,
+  onNetworkToggle,
+  onCopy,
+  onRestore,
+}: SettingsAppProps) {
   const [confirming, setConfirming] = useState(false);
 
   return (
@@ -71,7 +83,37 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
           ))}
         </div>
         <div className={`settings-premium term-preview term-preview--${settings.terminalSize}`}>
-          <span className="term-preview-prompt">user@debian:~$</span> uname -a
+          <span className="term-preview-prompt">root@debian:~#</span> uname -a
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-section-head settings-section-head--row">
+          <div>
+            <h3>Network (Tailscale)</h3>
+            <p>
+              Off by default. Turn it on to connect this VM to your Tailscale network for curl,
+              git and apt. Internet access also needs an exit node in your tailnet.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.networkEnabled}
+            aria-label="Use Tailscale network"
+            className={`switch ${settings.networkEnabled ? 'is-on' : ''}`}
+            onClick={() => onNetworkToggle(!settings.networkEnabled)}
+          >
+            <span className="switch-thumb" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="net-settings-panel">
+          <NetworkPanel
+            net={net}
+            enabled={settings.networkEnabled}
+            onChangeEnabled={onNetworkToggle}
+            onCopy={onCopy}
+          />
         </div>
       </section>
 
@@ -80,7 +122,7 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
           <h3>Restore snapshot</h3>
           <p>
             Erases the Debian disk stored in this browser and restarts the page with a clean
-            guest. Files you created in the VM are deleted.
+            guest. Files you created in the VM are deleted, and settings go back to defaults.
           </p>
         </div>
         {confirming ? (
@@ -110,7 +152,7 @@ export function SettingsApp({ settings, onChange, onRestore }: SettingsAppProps)
       <footer className="settings-foot">
         <Info size={14} strokeWidth={2} />
         <span>
-          Linux Web VM 2.0 · Debian GNU/Linux 12 (bookworm) · i386 · CheerpX 1.5.4 · disk in
+          Linux Web VM 2.1 · Debian GNU/Linux 12 (bookworm) · i386 · CheerpX 1.5.4 · disk in
           browser storage
         </span>
       </footer>

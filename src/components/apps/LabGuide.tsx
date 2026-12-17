@@ -44,7 +44,7 @@ const TOPICS: Topic[] = [
     title: 'Check the real machine',
     summary: 'Kernel, distribution, user and tool versions',
     detail:
-      'The Terminal runs a real Debian GNU/Linux 12 userland on an emulated 32-bit x86 kernel. Run these commands to prove it.',
+      'The Terminal runs a real Debian GNU/Linux 12 userland on an emulated 32-bit x86 kernel. Run these commands to prove it. The shell runs as root inside this browser sandbox.',
     commands: [
       { command: 'uname -a' },
       { command: 'cat /etc/os-release' },
@@ -81,11 +81,22 @@ const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'network',
+    title: 'Go online with Tailscale',
+    summary: 'Optional network, off by default',
+    detail:
+      'Open Settings and turn on Network (Tailscale). The page reloads into a VM with a Tailscale network, then the Network panel gives you a sign-in link. Sign in and approve the new machine; the VM joins your tailnet. For curl and apt to reach the internet, your tailnet needs an exit node. The shell runs as root, so apt works without sudo.',
+    commands: [
+      { command: 'curl -I https://example.com' },
+      { command: 'apt update' },
+    ],
+  },
+  {
     id: 'shell',
     title: 'Pipes, jobs and history',
     summary: 'A full bash login shell, not a mock',
     detail:
-      'Bash runs as user (uid 1000). Pipes, redirection, tab completion, history, Ctrl+C and Ctrl+D all work as on a normal Debian machine. Run exit to close the shell; the VM opens a new login shell.',
+      'Bash runs as root (uid 0) inside the sandbox. Pipes, redirection, tab completion, history, Ctrl+C and Ctrl+D all work as on a normal Debian machine. Run exit to close the shell; the VM opens a new login shell.',
     commands: [
       { command: 'ls /usr/bin | wc -l' },
       { command: 'history | tail -n 5' },
@@ -96,7 +107,8 @@ const TOPICS: Topic[] = [
 ];
 
 const LIMITS = [
-  'No network card is attached. curl, ssh, ping, apt update and git clone to the internet do not work.',
+  'Network is off by default. Turn on Tailscale in Settings to use curl, git and apt. Joining your tailnet alone reaches tailnet machines; internet access needs an exit node in your tailnet.',
+  'The Tailscale sign-in runs in your browser and is needed again after each page reload. Each reload adds a new machine named "js" in your tailnet; remove old ones in the Tailscale admin console.',
   'This is Debian 12, the distribution Kali is based on. It is not Kali and has no Kali tools.',
   'Only 32-bit x86 (i386) binaries run. The emulated kernel is 4.15.0-54-cheerpx.',
   'There is no systemd, no graphical desktop and no kernel modules. It is a userland VM inside one tab.',
@@ -149,13 +161,16 @@ export function LabGuide({ onCopy }: LabGuideProps) {
           ))}
         </ul>
         <p className="guide-limits-note">
-          Settings → Restore snapshot erases the VM disk stored in this browser and reloads a
-          clean Debian guest.
+          Settings → Restore snapshot erases the VM disk and settings stored in this browser
+          and reloads a clean Debian guest.
         </p>
       </section>
 
       <footer className="guide-foot">
-        <span>Real Debian user binaries · emulated kernel · no network · disk saved in browser</span>
+        <span>
+          Real Debian binaries · emulated kernel · optional Tailscale network · disk saved in
+          browser
+        </span>
       </footer>
     </div>
   );

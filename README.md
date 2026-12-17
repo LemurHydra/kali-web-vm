@@ -9,10 +9,42 @@ https://kali-web-vm.vercel.app
 ## What is inside
 
 - Boot screen, desktop, dock, app menu, lock screen, restart and power off.
-- Terminal running a real Debian bash login shell through xterm.js and CheerpX.
-- VM Guide with real commands to try: inspect the kernel, edit files, compile C, run Python.
-- Settings with three wallpaper themes, terminal text size, and a disk reset ("Restore snapshot").
-- No network card is attached: internet installs and scans of other hosts do not work. The VM engine loads from `leaningtech.com` and the root disk streams from `webvm.io`, so the first boot needs internet access. No code leaves your tab.
+- Terminal running a real Debian bash login shell through xterm.js and CheerpX. The shell runs as root inside the browser sandbox (`/home/user` stays the home directory), because the image has no `sudo` and `apt` needs root.
+- VM Guide with real commands to try: inspect the kernel, edit files, compile C, run Python, go online.
+- Settings with three wallpaper themes, terminal text size, optional Tailscale network, and a disk reset ("Restore snapshot").
+- Network is off by default. No network interface is attached until you turn it on in Settings. The VM engine loads from `leaningtech.com` and the root disk streams from `webvm.io`, so the first boot needs internet access. No code leaves your tab.
+
+## Network (optional, Tailscale)
+
+The VM can join your [Tailscale](https://tailscale.com/) network through CheerpX's built-in userspace Tailscale stack. This is off by default.
+
+1. Open **Settings → Network (Tailscale)** and turn the switch on (or click the Wi-Fi icon in the top bar).
+2. The page reloads and starts a VM with a network interface. The Network panel opens when the login link is ready.
+3. Click **Open Tailscale login**, sign in, and approve the new machine.
+4. The panel changes to **Online** and shows the VM's tailnet IP.
+
+Now `curl` can reach machines in your tailnet. To reach the public internet (including Debian package mirrors for `apt`), your tailnet needs an **exit node**:
+
+```bash
+# on a machine that is already in your tailnet
+tailscale set --advertise-exit-node
+# then approve it: login.tailscale.com -> Machines -> that machine -> Edit route settings
+```
+
+Then test from the VM Terminal:
+
+```bash
+curl -I https://example.com
+apt update
+```
+
+Notes:
+
+- Interactive login only. This app does not ship a Tailscale auth key in its public bundle, because anyone could use that key to join your tailnet.
+- Tailscale node state is not saved by CheerpX, so each page reload asks you to sign in again. Each reload adds a new node named `js` to your tailnet; delete old ones in the Tailscale admin console.
+- Turning the network on or off restarts the VM page. Files stay on the browser disk.
+- Joining your tailnet alone does not give internet access. Without an exit node, only tailnet machines are reachable.
+- Low-level checks such as `ping` (ICMP) are not available. Use `curl` or `wget` to test connectivity.
 
 ## What this is not
 

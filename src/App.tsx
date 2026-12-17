@@ -16,21 +16,23 @@ import { LabGuide } from './components/apps/LabGuide';
 import { SettingsApp } from './components/apps/Settings';
 import { Terminal } from './components/apps/Terminal';
 import { LauncherMenu } from './components/LauncherMenu';
+import { NetworkPanel } from './components/NetworkPanel';
 import { BootScreen, LockScreen, PowerOffScreen } from './components/screens';
 import { APPS, AppTile, THEMES, VmMark } from './components/ui';
 import type { AppId } from './components/ui';
 import { Wallpaper } from './components/Wallpaper';
 import { Window } from './components/Window';
 import type { WinBounds, WindowState } from './components/Window';
-import { resetVM } from './vm/realvm';
+import { getNetworkState, resetVM, subscribeNetwork } from './vm/realvm';
+import type { NetworkState } from './vm/realvm';
+import { SETTINGS_STORAGE_KEY } from './vm/types';
 import type { Settings, ThemeId } from './vm/types';
 
 type Phase = 'boot' | 'desktop' | 'locked' | 'off';
 
-const STORAGE_KEY = 'linux-web-vm-settings-v1';
 const TOPBAR_HEIGHT = 38;
 const COMPACT_QUERY = '(max-width: 820px)';
-const DEFAULT_SETTINGS: Settings = { theme: 'cobalt', terminalSize: 'md' };
+const DEFAULT_SETTINGS: Settings = { theme: 'cobalt', terminalSize: 'md', networkEnabled: false };
 
 const APP_SIZES: Record<AppId, { w: number; h: number }> = {
   terminal: { w: 900, h: 610 },
@@ -45,7 +47,7 @@ function defaultSettings(): Settings {
 function loadSettings(): Settings {
   if (typeof window === 'undefined') return defaultSettings();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return defaultSettings();
     const parsed = JSON.parse(raw) as Partial<Settings>;
     const rawTheme = parsed.theme;
@@ -55,6 +57,7 @@ function loadSettings(): Settings {
         ? (rawTheme as ThemeId)
         : DEFAULT_SETTINGS.theme,
       terminalSize: rawSize === 'sm' || rawSize === 'lg' ? rawSize : 'md',
+      networkEnabled: parsed.networkEnabled === true,
     };
   } catch {
     return defaultSettings();
@@ -64,11 +67,47 @@ function loadSettings(): Settings {
 function titleFor(app: AppId): string {
   switch (app) {
     case 'terminal':
-      return 'user@debian: ~';
+      return 'root@debian: ~';
     case 'guide':
       return 'VM Guide — Debian 12';
     case 'settings':
       return 'Settings';
+  }
+}
+
+function networkBadge(enabled: boolean, net: NetworkState): string {
+  if (!enabled) return 'network off';
+  switch (net.phase) {
+    case 'online':
+      return net.ip ? `Tailscale ${net.ip}` : 'Tailscale online';
+    case 'authorize':
+      return 'Tailscale sign-in';
+    case 'approving':
+      return 'Tailscale approval';
+    case 'starting':
+      return 'Tailscale starting';
+    case 'error':
+      return 'Tailscale problem';
+    default:
+      return 'Tailscale on';
+  }
+}
+
+function networkAria(enabled: boolean, net: NetworkState): string {
+  if (!enabled) return 'Network off';
+  switch (net.phase) {
+    case 'online':
+      return net.ip ? `Network online, tailnet IP ${net.ip}` : 'Network online';
+    case 'authorize':
+      return 'Network: sign in to Tailscale';
+    case 'approving':
+      return 'Network: waiting for approval';
+    case 'starting':
+      return 'Network: starting Tailscale';
+    case 'error':
+      return 'Network: connection problem';
+    default:
+      return 'Network on';
   }
 }
 
@@ -109,11 +148,13 @@ export function App() {
   if (initialRef.current === null) initialRef.current = loadSettings();
 
   const [settings, setSettings] = useState<Settings>(initialRef.current);
+  const [net, setNet] = useState<NetworkState>(getNetworkState);
   const [phase, setPhase] = useState<Phase>('boot');
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [appMenuOpen, setAppMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [netMenuOpen, setNetMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [toast, setToast] = useState<{
     id: number;
@@ -128,6 +169,7 @@ export function App() {
   const desktopRef = useRef<HTMLDivElement | null>(null);
   const zRef = useRef(10);
   const activeIdRef = useRef<string | null>(null);
+  const netAutoOpenedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
 
@@ -144,11 +186,26 @@ export function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     } catch {
       // Private mode or a full disk: the desktop still works for this session.
     }
   }, [settings]);
+
+  useEffect(() => subscribeNetwork(() => setNet(getNetworkState())), []);
+
+  // After the user turns Tailscale on, the page reloads and the VM starts the
+  // login flow. Open the network panel once when the login link is ready.
+  useEffect(() => {
+    if (!settings.networkEnabled || netAutoOpenedRef.current) return;
+    if (net.phase === 'authorize' || net.phase === 'approving') {
+      netAutoOpenedRef.current = true;
+      setNetMenuOpen(true);
+      setAppMenuOpen(false);
+      setUserMenuOpen(false);
+      setAboutOpen(false);
+    }
+  }, [net.phase, settings.networkEnabled]);
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(new Date()), 15000);
@@ -163,17 +220,18 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!appMenuOpen && !userMenuOpen && !aboutOpen) return;
+    if (!appMenuOpen && !userMenuOpen && !netMenuOpen && !aboutOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setAppMenuOpen(false);
         setUserMenuOpen(false);
+        setNetMenuOpen(false);
         setAboutOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [appMenuOpen, userMenuOpen, aboutOpen]);
+  }, [appMenuOpen, userMenuOpen, netMenuOpen, aboutOpen]);
 
   const showToast = useCallback((text: string, kind: 'success' | 'info' = 'info') => {
     toastIdRef.current += 1;
@@ -214,6 +272,23 @@ export function App() {
   const handleSettingsChange = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
   }, []);
+
+  // Networking is fixed when CheerpX creates the VM, so turning it on or off
+  // saves the setting and reloads the page into a VM with the new setting.
+  const handleNetworkToggle = useCallback(
+    (enabled: boolean) => {
+      const next: Settings = { ...settings, networkEnabled: enabled };
+      try {
+        window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Without storage the reload still starts with networking off.
+      }
+      setSettings(next);
+      setNetMenuOpen(false);
+      window.setTimeout(() => window.location.reload(), 250);
+    },
+    [settings],
+  );
 
   const focusWindow = useCallback((id: string) => {
     setActiveId(id);
@@ -258,11 +333,13 @@ export function App() {
   const closeMenus = useCallback(() => {
     setAppMenuOpen(false);
     setUserMenuOpen(false);
+    setNetMenuOpen(false);
   }, []);
 
   const openApp = useCallback((app: AppId) => {
     setAppMenuOpen(false);
     setUserMenuOpen(false);
+    setNetMenuOpen(false);
     setAboutOpen(false);
     const prev = windowsRef.current;
     const existing = prev.find((w) => w.app === app);
@@ -304,6 +381,7 @@ export function App() {
   );
 
   const handleBootDone = useCallback(() => {
+    setNetMenuOpen(false);
     const z = ++zRef.current;
     const bounds = makeBounds('terminal', 0);
     const win: WindowState = {
@@ -324,7 +402,7 @@ export function App() {
 
   const handleRestore = useCallback(() => {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(SETTINGS_STORAGE_KEY);
     } catch {
       // Ignore storage errors.
     }
@@ -337,6 +415,7 @@ export function App() {
   const resetDesktopForReboot = useCallback(() => {
     setAppMenuOpen(false);
     setUserMenuOpen(false);
+    setNetMenuOpen(false);
     setAboutOpen(false);
     setToast(null);
     windowsRef.current = [];
@@ -358,6 +437,7 @@ export function App() {
   const handleLock = useCallback(() => {
     setAppMenuOpen(false);
     setUserMenuOpen(false);
+    setNetMenuOpen(false);
     setAboutOpen(false);
     setPhase('locked');
   }, []);
@@ -393,7 +473,10 @@ export function App() {
         return (
           <SettingsApp
             settings={settings}
+            net={net}
             onChange={handleSettingsChange}
+            onNetworkToggle={handleNetworkToggle}
+            onCopy={copyText}
             onRestore={handleRestore}
           />
         );
@@ -416,7 +499,7 @@ export function App() {
 
   const body =
     phase === 'boot' ? (
-      <BootScreen onDone={handleBootDone} />
+      <BootScreen onDone={handleBootDone} networkEnabled={settings.networkEnabled} />
     ) : phase === 'off' ? (
       <PowerOffScreen onPowerOn={() => setPhase('boot')} />
     ) : (
@@ -431,6 +514,7 @@ export function App() {
               onClick={() => {
                 setAppMenuOpen((v) => !v);
                 setUserMenuOpen(false);
+                setNetMenuOpen(false);
               }}
               aria-haspopup="menu"
               aria-expanded={appMenuOpen}
@@ -479,8 +563,26 @@ export function App() {
           </div>
 
           <div className="topbar-right">
-            <div className="tb-status" aria-hidden="true">
-              <Wifi size={15} strokeWidth={2} />
+            <div className="tb-status">
+              <button
+                type="button"
+                className={`tb-net tb-net--${settings.networkEnabled ? net.phase : 'off'} ${
+                  netMenuOpen ? 'is-open' : ''
+                }`}
+                onClick={() => {
+                  setNetMenuOpen((v) => !v);
+                  setUserMenuOpen(false);
+                  setAppMenuOpen(false);
+                  setAboutOpen(false);
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={netMenuOpen}
+                aria-label={networkAria(settings.networkEnabled, net)}
+                title={networkAria(settings.networkEnabled, net)}
+              >
+                <Wifi size={15} strokeWidth={2} />
+                <span className="tb-net-dot" aria-hidden="true" />
+              </button>
               <Volume2 size={15} strokeWidth={2} />
               <BatteryFull size={16} strokeWidth={2} />
             </div>
@@ -494,6 +596,7 @@ export function App() {
               onClick={() => {
                 setUserMenuOpen((v) => !v);
                 setAppMenuOpen(false);
+                setNetMenuOpen(false);
               }}
               aria-haspopup="menu"
               aria-expanded={userMenuOpen}
@@ -523,6 +626,33 @@ export function App() {
           </>
         ) : null}
 
+        {netMenuOpen && phase === 'desktop' ? (
+          <>
+            <div className="menu-scrim" onPointerDown={closeMenus} />
+            <div className="menu-wrap menu-wrap--right">
+              <div className="menu-panel net-menu" role="dialog" aria-label="Network">
+                <div className="net-menu-head">
+                  <span className="net-menu-title">Network · Tailscale</span>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--tiny"
+                    onClick={() => setNetMenuOpen(false)}
+                    aria-label="Close network panel"
+                  >
+                    <X size={15} strokeWidth={2.2} />
+                  </button>
+                </div>
+                <NetworkPanel
+                  net={net}
+                  enabled={settings.networkEnabled}
+                  onChangeEnabled={handleNetworkToggle}
+                  onCopy={copyText}
+                />
+              </div>
+            </div>
+          </>
+        ) : null}
+
         {userMenuOpen && phase === 'desktop' ? (
           <>
             <div className="menu-scrim" onPointerDown={closeMenus} />
@@ -533,7 +663,7 @@ export function App() {
                     <User size={15} strokeWidth={2.3} />
                   </span>
                   <div>
-                    <strong>user</strong>
+                    <strong>root</strong>
                     <span>Debian 12 guest</span>
                   </div>
                 </div>
@@ -593,7 +723,7 @@ export function App() {
           {phase === 'desktop' ? (
             <div className="desk-badge" aria-hidden="true">
               <VmMark size={13} />
-              <span>Debian 12 · i386 · offline sandbox</span>
+              <span>Debian 12 · i386 · {networkBadge(settings.networkEnabled, net)}</span>
             </div>
           ) : null}
         </div>
@@ -651,7 +781,7 @@ export function App() {
                 <AppTile app="terminal" size="md" />
                 <div className="about-title">
                   <h2>Linux Web VM</h2>
-                  <p>Version 2.0 · real Debian guest</p>
+                  <p>Version 2.1 · real Debian guest</p>
                 </div>
                 <button
                   type="button"
@@ -681,14 +811,21 @@ export function App() {
                 </div>
                 <div>
                   <dt>Network</dt>
-                  <dd>None attached · offline sandbox</dd>
+                  <dd>
+                    {settings.networkEnabled
+                      ? net.phase === 'online'
+                        ? `Tailscale on${net.ip ? ` · ${net.ip}` : ''}`
+                        : 'Tailscale on · not connected yet'
+                      : 'Off · optional Tailscale in Settings'}
+                  </dd>
                 </div>
               </dl>
               <p className="about-note">
                 <strong>This is a real Linux machine, not Kali.</strong> Real bash,
                 coreutils, Python 3, gcc, git and vim run here on an emulated 32-bit x86
-                Linux kernel. It uses Debian, the distribution Kali is based on. There is no
-                network card, so internet installs and scans of other hosts do not work.
+                Linux kernel. It uses Debian, the distribution Kali is based on. The shell
+                runs as root inside this browser sandbox. Network is off by default; turn on
+                Tailscale in Settings to use curl and apt through your tailnet.
               </p>
               <div className="about-actions">
                 <button
